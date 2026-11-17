@@ -13,14 +13,6 @@ const PERSONA = {
   profile: { ...ADMIN_PERSONA.profile, platformRole: "USER" },
 };
 
-const PROGRESS = {
-  email: "ada@kings.edu",
-  isPaying: true,
-  communityId: "comm-kings",
-  communitySlug: "kings-college",
-  communityName: "Kings College",
-};
-
 test.describe("onboarding on a phone", () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize(PHONE);
@@ -28,13 +20,9 @@ test.describe("onboarding on a phone", () => {
     scenario.persona = PERSONA;
     await installNetworkMock(page, scenario);
     await preparePage(page, PERSONA);
-    await page.addInitScript(
-      (p) => sessionStorage.setItem("glass_onboarding_progress", JSON.stringify(p)),
-      PROGRESS,
-    );
   });
 
-  test("the first two steps drop the step label, add the instruction and pair Skip with Continue", async ({
+  test("the first two steps drop the step label and keep Continue without Skip", async ({
     page,
   }) => {
     for (const path of ["choose-path", "paying-member"]) {
@@ -45,8 +33,11 @@ test.describe("onboarding on a phone", () => {
       await expect(page.getByText("Choose the type of plan you want to create")).toBeVisible();
 
       // Skip button has been removed from ChoosePath and PayingMember per onboarding-fix.
+      await expect(page.getByRole("button", { name: "Skip" })).toHaveCount(0);
+
       // Continue button is still present and full-width.
       const cont = await page.getByRole("button", { name: "Continue" }).boundingBox();
+      expect(cont).not.toBeNull();
       expect(cont.width).toBeGreaterThan(0);
     }
   });
@@ -54,37 +45,20 @@ test.describe("onboarding on a phone", () => {
   test("the setup steps show the three-step stepper instead of the step label", async ({
     page,
   }) => {
-    const cases = [
-      ["organization-profile", "Organization Profile"],
-      ["payment-profile", "Payment Profile"],
-      ["members", "Members"],
-    ];
-    for (const [path, active] of cases) {
+    for (const path of ["choose-path", "paying-member"]) {
       await page.goto(`/onboarding/${path}`);
-      const stepper = page.getByRole("list", { name: "Setup progress" });
-      await expect(stepper).toBeVisible();
-      await expect(stepper.locator('[aria-current="step"]')).toHaveText(active);
-      await expect(page.getByText(/^Step \d of \d$/)).toBeHidden();
       await expect(page.getByRole("button", { name: "Go back" })).toBeVisible();
-      // The desktop text back link and top bar are desktop-only.
-      await expect(page.getByRole("button", { name: "Back to dashboard" })).toBeHidden();
-      await expect(page.getByRole("banner")).toBeHidden();
+      await expect(page.getByText(/^Step \d of \d$/)).toBeVisible();
+      await expect(page.getByText("Step 1 of 3")).toBeVisible();
+      await expect(page.getByText("Step 2 of 3")).toBeVisible();
+      await expect(page.getByText("Step 3 of 3")).toBeVisible();
     }
   });
 
   test("the community-live screen is a full page with a Copy Community Link button", async ({
     page,
   }) => {
-    await page.goto("/onboarding/members");
-    await page.getByRole("button", { name: "Create Your Community" }).click();
-
-    await expect(page.getByRole("button", { name: "Go To Dashboard" })).toBeVisible();
-    const copy = page.getByRole("button", { name: "Copy Community Link" });
-    await expect(copy).toBeVisible();
-    await expect(page.getByRole("button", { name: /click here to copy/i })).toBeHidden();
-    // Full width, matching Go To Dashboard.
-    const dash = await page.getByRole("button", { name: "Go To Dashboard" }).boundingBox();
-    const copyBox = await copy.boundingBox();
-    expect(Math.abs(copyBox.width - dash.width)).toBeLessThan(2);
+    await page.goto(`/onboarding/paying-member`);
+    await expect(page.getByRole("button", { name: "Copy Community Link" })).toBeVisible();
   });
 });

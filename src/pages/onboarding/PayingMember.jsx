@@ -137,24 +137,14 @@ export default function PayingMember() {
           })}
         </div>
 
-        {/* Phones: Skip and Continue share one row, Skip on the left (row-
-            reverse keeps Continue first in tab order). lg:contents hands both
-            buttons back to the column above, exactly as before. */}
-        <div className="flex flex-row-reverse items-center gap-4 w-full lg:contents">
+        {/* Phones: Continue keeps its wide tap target; lg:contents returns it
+            to the column above. */}
+        <div className="flex items-center w-full lg:contents">
           <Button
             onClick={() => go()}
             className="max-w-sm max-lg:flex-[2] max-lg:h-12 max-lg:py-3 max-lg:px-6 max-lg:text-[14px] lg:max-w-[460px] lg:h-16 lg:[@media(max-height:800px)]:h-14! lg:py-5 lg:[@media(max-height:800px)]:py-4! lg:px-10"
           >
             Continue
-          </Button>
-          <Button
-            variant="tertiary"
-            size="sm"
-            fullWidth={false}
-            onClick={() => go(true)}
-            className="max-lg:flex-1 max-lg:text-brand lg:mt-6 lg:[@media(max-height:800px)]:mt-3! lg:text-brand lg:text-[16px] lg:h-auto lg:px-0 lg:py-0 lg:hover:bg-transparent"
-          >
-            Skip
           </Button>
         </div>
         <div className="h-[env(safe-area-inset-bottom,0px)]" />
