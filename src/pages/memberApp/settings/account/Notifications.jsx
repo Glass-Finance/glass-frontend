@@ -27,7 +27,7 @@ function Section({ title, children, ariaBusy = false }) {
       <p className="text-[14px] font-medium text-black/60 mt-0 mx-1 mb-2">{title}</p>
       <div
         aria-busy={ariaBusy || undefined}
-        className="rounded-xl bg-surface-container border border-black/10 overflow-hidden"
+        className="rounded-sm bg-surface-container border border-black/10 overflow-hidden"
       >
         {children}
       </div>
@@ -58,7 +58,7 @@ export default function Notifications() {
       <div className="px-4 md:mx-auto md:w-full md:max-w-3xl">
         {/* Error state */}
         {error && !isLoading && (
-          <div className="bg-[#FFF0F0] border border-[#FECACA] rounded-xl py-3.5 px-4 mb-5 flex items-center justify-between">
+          <div className="bg-[#FFF0F0] border border-[#FECACA] rounded-sm py-3.5 px-4 mb-5 flex items-center justify-between">
             <p className="text-[13px] text-danger m-0">Couldn't load preferences.</p>
             <button
               onClick={() => window.location.reload()}
@@ -178,7 +178,7 @@ export default function Notifications() {
         </Section>
 
         {/* Info note */}
-        <div className="flex items-start gap-2 py-3 px-3.5 rounded-[10px] bg-brand-mist">
+        <div className="flex items-start gap-2 py-3 px-3.5 rounded-sm bg-brand-mist">
           <div className="w-4 h-4 rounded-full border-[1.5px] border-brand flex items-center justify-center flex-shrink-0 mt-px">
             <span className="text-[9px] font-bold text-brand">i</span>
           </div>

@@ -24,7 +24,7 @@ export default function ConfirmSheet({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[430px] bg-white rounded-t-[20px] pt-6 px-5 pb-7"
+        className="w-full max-w-[430px] bg-white rounded-t-sm pt-6 px-5 pb-7"
       >
         <div className="flex justify-end">
           <Button

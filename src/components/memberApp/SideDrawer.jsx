@@ -85,7 +85,7 @@ export default function SideDrawer({ open, onClose }) {
                   onClose();
                   navigate(to);
                 }}
-                className={`flex items-center gap-3 py-3.5 px-3 rounded-xl border-none cursor-pointer w-full text-left transition-colors ${
+                className={`flex items-center gap-3 py-3.5 px-3 rounded-sm border-none cursor-pointer w-full text-left transition-colors ${
                   isActive ? "bg-brand-100 text-brand" : "bg-transparent text-ink hover:bg-black/5"
                 }`}
               >
@@ -111,7 +111,7 @@ export default function SideDrawer({ open, onClose }) {
                   onClose();
                   navigate("/dashboard/home");
                 }}
-                className="flex items-center gap-3 py-3.5 px-3 rounded-xl border-none bg-transparent cursor-pointer w-full text-left"
+                className="flex items-center gap-3 py-3.5 px-3 rounded-sm border-none bg-transparent cursor-pointer w-full text-left"
               >
                 <LayoutDashboard size={20} strokeWidth={1.6} className="text-brand" />
                 <span className="text-[15px] font-normal text-brand">Admin Dashboard</span>

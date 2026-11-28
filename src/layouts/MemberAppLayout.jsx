@@ -96,7 +96,7 @@ function MemberDesktopSidebar({ user, isAdmin, onLogout }) {
       >
         <img src="/Glass.webp" alt="" className="h-8 w-8 object-contain" />
         <span className="text-lg font-semibold text-ink">Glass</span>
-        <span className="ml-auto rounded-g-1 bg-brand-tint px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-brand">
+        <span className="ml-auto rounded-sm bg-brand-tint px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-brand">
           Member
         </span>
       </Link>
@@ -117,7 +117,7 @@ function MemberDesktopSidebar({ user, isAdmin, onLogout }) {
                 key={to}
                 to={to}
                 aria-current={isActive ? "page" : undefined}
-                className={`flex items-center gap-3 rounded-g-2 px-3 py-2.5 text-sm no-underline transition-colors ${
+                className={`flex items-center gap-3 rounded-sm px-3 py-2.5 text-sm no-underline transition-colors ${
                   isActive
                     ? "bg-brand-tint font-semibold text-brand"
                     : "font-medium text-ink-muted hover:bg-surface-sunken hover:text-ink"
@@ -134,7 +134,7 @@ function MemberDesktopSidebar({ user, isAdmin, onLogout }) {
           <div className="mt-6 border-t border-surface-container-border pt-4">
             <Link
               to="/dashboard/home"
-              className="flex w-full items-center gap-3 rounded-g-2 px-3 py-2.5 text-left text-sm font-medium text-ink-muted no-underline hover:bg-surface-sunken hover:text-ink"
+              className="flex w-full items-center gap-3 rounded-sm px-3 py-2.5 text-left text-sm font-medium text-ink-muted no-underline hover:bg-surface-sunken hover:text-ink"
             >
               <LayoutDashboard size={18} strokeWidth={1.7} />
               Admin dashboard
@@ -146,7 +146,7 @@ function MemberDesktopSidebar({ user, isAdmin, onLogout }) {
       <div className="border-t border-surface-container-border p-4">
         <Link
           to="/member/profile"
-          className="mb-3 flex w-full items-center gap-3 rounded-g-2 p-2 text-left no-underline hover:bg-surface-sunken"
+          className="mb-3 flex w-full items-center gap-3 rounded-sm p-2 text-left no-underline hover:bg-surface-sunken"
         >
           <ProfileAvatar user={user} />
           <span className="min-w-0 flex-1">
@@ -202,7 +202,7 @@ export default function MemberAppLayout() {
           aria-label="Main navigation"
         >
           <div className="ml-0 mr-auto w-[calc(100%-80px)] max-w-[310px] pl-3 pr-0 pb-3">
-            <div className="rounded-2xl border border-surface-container-border bg-white shadow-[0_2px_20px_rgba(0,0,0,0.1)]">
+            <div className="rounded-sm border border-surface-container-border bg-white shadow-[0_2px_20px_rgba(0,0,0,0.1)]">
               <ul className="flex items-center justify-around px-2 py-2">
                 {TABS.map(({ to, label, Icon }) => {
                   const isActive =
@@ -215,10 +215,10 @@ export default function MemberAppLayout() {
                         to={to}
                         aria-label={label}
                         aria-current={isActive ? "page" : undefined}
-                        className="flex flex-col items-center gap-1 rounded-xl py-1.5 transition-all duration-200"
+                        className="flex flex-col items-center gap-1 rounded-sm py-1.5 transition-all duration-200"
                       >
                         <span
-                          className={`relative flex h-7 w-10 items-center justify-center rounded-xl transition-all duration-200 ${isActive ? "bg-black/7" : ""}`}
+                          className={`relative flex h-7 w-10 items-center justify-center rounded-sm transition-all duration-200 ${isActive ? "bg-black/7" : ""}`}
                         >
                           <Icon
                             size={18}

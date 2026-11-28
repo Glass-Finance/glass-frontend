@@ -55,7 +55,7 @@ function LeaveConfirmModal({ community, onCancel, onConfirm, leaving }) {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[430px] bg-white rounded-t-[20px] pt-6 px-5 pb-7"
+        className="w-full max-w-[430px] bg-white rounded-t-sm pt-6 px-5 pb-7"
       >
         <div className="flex justify-end">
           <Button
@@ -202,7 +202,7 @@ export default function MyCommunities() {
     return (
       <article
         key={c.id}
-        className="relative min-w-0 rounded-g-2 border border-surface-container-border bg-white p-5"
+        className="relative min-w-0 rounded-sm border border-surface-container-border bg-white p-5"
       >
         <div className="flex min-h-[54px] items-start gap-3.5">
           <div
@@ -223,7 +223,7 @@ export default function MyCommunities() {
           <div className="min-w-0 flex-1 pt-0.5">
             <h2 className="m-0 truncate text-base font-semibold leading-5 text-ink">{c.name}</h2>
             <span
-              className={`mt-1 inline-flex rounded-g-1 px-2 py-0.5 text-xs font-semibold ${
+              className={`mt-1 inline-flex rounded-sm px-2 py-0.5 text-xs font-semibold ${
                 c.owned ? "bg-brand-tint text-brand" : "bg-surface-sunken text-ink-muted"
               }`}
             >
@@ -248,7 +248,7 @@ export default function MyCommunities() {
                   className="fixed inset-0 z-10 cursor-default"
                   onClick={() => setOpenMenuId(null)}
                 />
-                <div className="absolute right-0 top-full z-20 mt-1 w-52 overflow-hidden rounded-g-2 border border-surface-container-border bg-white py-1 shadow-[0_10px_24px_rgba(15,23,42,0.14)]">
+                <div className="absolute right-0 top-full z-20 mt-1 w-52 overflow-hidden rounded-sm border border-surface-container-border bg-white py-1 shadow-[0_10px_24px_rgba(15,23,42,0.14)]">
                   <button
                     type="button"
                     className="w-full px-4 py-3 text-left text-sm text-ink hover:bg-surface-sunken"
@@ -453,32 +453,35 @@ export default function MyCommunities() {
           </>
         ) : (
           <>
-            <div className="mb-7 hidden items-center gap-2 md:flex">
+            <div className="mb-7 hidden w-fit gap-1 rounded-[4px] bg-stacked-container p-1 md:flex">
               {[
                 { label: "All", count: communities.length },
                 { label: "Admin", count: adminCount },
                 { label: "Member", count: memberCount },
-              ].map(({ label, count }) => (
-                <button
-                  key={label}
-                  type="button"
-                  aria-pressed={roleFilter === label}
-                  onClick={() => setRoleFilter(label)}
-                  className={`rounded-g-1 border px-4 py-2 text-sm font-semibold transition-colors ${
-                    roleFilter === label
-                      ? "border-ink bg-ink text-white"
-                      : "border-surface-container-border bg-white text-ink-muted hover:bg-surface-sunken"
-                  }`}
-                >
-                  {label} · {count}
-                </button>
-              ))}
+              ].map(({ label, count }) => {
+                const isActive = roleFilter === label;
+                return (
+                  <button
+                    key={label}
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => setRoleFilter(label)}
+                    className={`cursor-pointer rounded border-none px-6 py-2 text-base font-medium transition-colors focus-visible:outline-none ${
+                      isActive
+                        ? "bg-surface-container text-black"
+                        : "bg-transparent text-black/60 hover:text-black"
+                    }`}
+                  >
+                    {label} · {count}
+                  </button>
+                );
+              })}
             </div>
             <div className="hidden grid-cols-1 gap-5 md:grid lg:grid-cols-2 xl:grid-cols-3">
               {visibleCommunities.map(renderCommunityCard)}
             </div>
             {visibleCommunities.length === 0 && (
-              <p className="hidden rounded-g-2 border border-surface-container-border bg-white p-6 text-center text-sm text-ink-muted md:block">
+              <p className="hidden rounded-sm border border-surface-container-border bg-white p-6 text-center text-sm text-ink-muted md:block">
                 No {roleFilter.toLowerCase()} communities yet.
               </p>
             )}
@@ -486,7 +489,7 @@ export default function MyCommunities() {
               {communities.map((c) => (
                 <div
                   key={c.id}
-                  className="flex items-center gap-2 rounded-2xl border border-surface-container-border bg-white p-3.5"
+                  className="flex items-center gap-2 rounded-sm border border-surface-container-border bg-white p-3.5"
                 >
                   <button
                     onClick={() => handleSelect(c)}
@@ -494,7 +497,7 @@ export default function MyCommunities() {
                     className={`flex min-w-0 flex-1 items-center gap-3 border-0 bg-transparent p-0 text-left ${navigatingId === c.id ? "cursor-default opacity-70" : "cursor-pointer opacity-100"}`}
                   >
                     <div
-                      className={`flex h-11 w-11 flex-shrink-0 items-center justify-center overflow-hidden rounded-xl text-[13px] font-bold text-white ${c.logo?.url ? "bg-transparent" : "bg-brand-deep"}`}
+                      className={`flex h-11 w-11 flex-shrink-0 items-center justify-center overflow-hidden rounded-sm text-[13px] font-bold text-white ${c.logo?.url ? "bg-transparent" : "bg-brand-deep"}`}
                     >
                       {c.logo?.url ? (
                         <img

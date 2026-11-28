@@ -34,7 +34,7 @@ function CodeInput({ value, onChange, disabled }) {
       value={value}
       disabled={disabled}
       onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, 6))}
-      className="w-full py-3 px-4 text-[22px] font-bold tracking-[8px] text-center rounded-xl border-[1.5px] border-hairline-strong bg-surface-page outline-none text-ink focus:border-brand"
+      className="w-full py-3 px-4 text-[22px] font-bold tracking-[8px] text-center rounded-sm border-[1.5px] border-hairline-strong bg-surface-page outline-none text-ink focus:border-brand"
     />
   );
 }
@@ -92,7 +92,7 @@ function SetupFlow({ onSuccess, onCancel }) {
   if (stage === "idle") {
     return (
       <div className="flex flex-col gap-4">
-        <div className="bg-brand-glow rounded-2xl py-[18px] px-4 text-center">
+        <div className="bg-brand-glow rounded-sm py-[18px] px-4 text-center">
           <Shield size={28} className="text-brand mb-2.5" />
           <p className="text-[15px] font-semibold text-ink mb-1.5">Protect your account with MFA</p>
           <p className="text-[13px] text-ink-muted m-0 leading-relaxed">
@@ -122,11 +122,11 @@ function SetupFlow({ onSuccess, onCancel }) {
 
         {/* QR code display */}
         {qrSrc ? (
-          <div className="flex justify-center p-4 bg-white rounded-xl border border-outline-on-surface">
+          <div className="flex justify-center p-4 bg-white rounded-sm border border-outline-on-surface">
             <img src={qrSrc} alt="MFA QR code" className="w-[180px] h-[180px]" loading="lazy" />
           </div>
         ) : qrUri ? (
-          <div className="bg-white rounded-xl border border-outline-on-surface py-3 px-4">
+          <div className="bg-white rounded-sm border border-outline-on-surface py-3 px-4">
             <p className="text-[11px] font-semibold text-ink-ghost uppercase tracking-[0.4px] mb-1.5">
               QR URI (scan or paste into your app)
             </p>
@@ -138,7 +138,7 @@ function SetupFlow({ onSuccess, onCancel }) {
         {setupData?.secret && (
           <div>
             <p className="text-[13px] text-ink-muted mb-2">Or enter this key manually:</p>
-            <div className="flex items-center gap-2.5 bg-[#F5F5F5] rounded-[10px] py-2.5 px-3.5">
+            <div className="flex items-center gap-2.5 bg-[#F5F5F5] rounded-sm py-2.5 px-3.5">
               <code className="flex-1 text-sm font-semibold tracking-[2px] text-ink break-all">
                 {setupData.secret}
               </code>
@@ -181,18 +181,18 @@ function SetupFlow({ onSuccess, onCancel }) {
   if (stage === "done") {
     return (
       <div className="flex flex-col gap-4">
-        <div className="bg-[#F5F5F5] rounded-xl p-4 border border-gray-200">
+        <div className="bg-[#F5F5F5] rounded-sm p-4 border border-gray-200">
           <p className="text-[13px] font-semibold text-ink mb-1">Save your recovery codes</p>
           <p className="text-xs text-ink-muted leading-relaxed m-0">
             Each code can only be used once if you lose access to your authenticator app.
           </p>
         </div>
         {recoveryCodes.length > 0 && (
-          <div className="bg-[#F5F5F5] rounded-xl p-4 border border-gray-200 grid grid-cols-2 gap-2">
+          <div className="bg-[#F5F5F5] rounded-sm p-4 border border-gray-200 grid grid-cols-2 gap-2">
             {recoveryCodes.map((rc, i) => (
               <code
                 key={i}
-                className="text-xs font-mono font-bold text-ink bg-white rounded px-2 py-1 border border-gray-200 text-center"
+                className="text-xs font-mono font-bold text-ink bg-white rounded-sm px-2 py-1 border border-gray-200 text-center"
               >
                 {rc}
               </code>
@@ -231,7 +231,7 @@ function DisableFlow({ onSuccess, onCancel }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="bg-[#FFF8F0] rounded-xl py-3.5 px-4 border border-[#FDDCB5]">
+      <div className="bg-[#FFF8F0] rounded-sm py-3.5 px-4 border border-[#FDDCB5]">
         <p className="text-sm font-semibold text-warning mb-1">Disable MFA?</p>
         <p className="text-[13px] text-[#7C4D0F] m-0 leading-relaxed">
           Your account will be less secure. You can re-enable it at any time.
@@ -298,18 +298,18 @@ function RegenerateFlow({ onSuccess, onCancel }) {
   if (recoveryCodes.length > 0) {
     return (
       <div className="flex flex-col gap-4">
-        <div className="bg-[#FFF8F0] rounded-xl py-3.5 px-4 border border-[#FDDCB5]">
+        <div className="bg-[#FFF8F0] rounded-sm py-3.5 px-4 border border-[#FDDCB5]">
           <p className="text-sm font-semibold text-warning mb-1">Save your new recovery codes</p>
           <p className="text-[13px] text-[#7C4D0F] m-0 leading-relaxed">
             Your previous codes no longer work. These are shown once — store them somewhere safe
             before you continue.
           </p>
         </div>
-        <div className="bg-[#F5F5F5] rounded-xl p-4 border border-gray-200 grid grid-cols-2 gap-2">
+        <div className="bg-[#F5F5F5] rounded-sm p-4 border border-gray-200 grid grid-cols-2 gap-2">
           {recoveryCodes.map((rc, i) => (
             <code
               key={i}
-              className="text-xs font-mono font-bold text-ink bg-white rounded px-2 py-1 border border-gray-200 text-center"
+              className="text-xs font-mono font-bold text-ink bg-white rounded-sm px-2 py-1 border border-gray-200 text-center"
             >
               {rc}
             </code>
@@ -332,7 +332,7 @@ function RegenerateFlow({ onSuccess, onCancel }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="bg-[#FFF8F0] rounded-xl py-3.5 px-4 border border-[#FDDCB5]">
+      <div className="bg-[#FFF8F0] rounded-sm py-3.5 px-4 border border-[#FDDCB5]">
         <p className="text-sm font-semibold text-warning mb-1">Replace your recovery codes?</p>
         <p className="text-[13px] text-[#7C4D0F] m-0 leading-relaxed">
           Your current recovery codes will stop working immediately and can't be recovered. Generate
@@ -407,9 +407,9 @@ export default function TwoFactorAuth() {
         ) : (
           <>
             {/* Status card */}
-            <div className="bg-white rounded-2xl py-5 px-4 border border-surface-container-border mb-5 flex items-center gap-3.5">
+            <div className="bg-white rounded-sm py-5 px-4 border border-surface-container-border mb-5 flex items-center gap-3.5">
               <div
-                className={`w-11 h-11 rounded-xl flex-shrink-0 flex items-center justify-center ${mfaEnabled ? "bg-success-tint" : "bg-stacked-container"}`}
+                className={`w-11 h-11 rounded-sm flex-shrink-0 flex items-center justify-center ${mfaEnabled ? "bg-success-tint" : "bg-stacked-container"}`}
               >
                 <ShieldCheck size={22} className={mfaEnabled ? "text-success" : "text-ink-faint"} />
               </div>
@@ -447,7 +447,7 @@ export default function TwoFactorAuth() {
             )}
 
             {/* Info note */}
-            <div className="flex items-start gap-2 py-3 px-3.5 rounded-[10px] bg-brand-mist mt-5">
+            <div className="flex items-start gap-2 py-3 px-3.5 rounded-sm bg-brand-mist mt-5">
               <div className="w-4 h-4 rounded-full border-[1.5px] border-brand flex items-center justify-center flex-shrink-0 mt-px">
                 <span className="text-[9px] font-bold text-brand">i</span>
               </div>

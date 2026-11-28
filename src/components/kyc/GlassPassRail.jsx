@@ -47,12 +47,12 @@ export default function GlassPassRail({ user, pass, variant = "full" }) {
   return (
     <aside
       aria-label="Your Glass Pass"
-      className="hidden sm:flex flex-col gap-5 w-[248px] flex-shrink-0 rounded-2xl bg-gradient-to-br from-[var(--color-brand-deep)] to-[var(--color-brand)] px-4 py-5 text-white"
+      className="hidden sm:flex flex-col gap-5 w-[248px] flex-shrink-0 rounded-md bg-gradient-to-br from-[var(--color-brand-deep)] to-[var(--color-brand)] px-4 py-5 text-white"
     >
       <div>
         <p className="text-[10px] uppercase tracking-[0.09em] opacity-70 m-0">Your Glass Pass</p>
 
-        <div className="relative overflow-hidden rounded-2xl bg-white/12 border border-white/20 px-3.5 py-3 mt-2.5">
+        <div className="relative overflow-hidden rounded-md bg-white/12 border border-white/20 px-3.5 py-3 mt-2.5">
           {/* Identity row — the signed-in member, not the attempt. */}
           <div className="flex items-center gap-2.5">
             <ProfileAvatar user={user} />
@@ -71,7 +71,7 @@ export default function GlassPassRail({ user, pass, variant = "full" }) {
             >
               GLASS
             </span>
-            <span className="text-[11.5px] font-semibold">Glass Pass</span>
+
             <span
               className={[
                 "ml-auto text-[10px] font-semibold px-2 py-[3px] rounded-full",

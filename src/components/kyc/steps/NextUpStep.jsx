@@ -39,7 +39,7 @@ export default function NextUpStep({ idType }) {
       </div>
 
       {/* Preview of the hand-off window — not an interactive capture surface. */}
-      <div className="rounded-2xl border border-surface-container-border bg-white overflow-hidden">
+      <div className="rounded-md border border-surface-container-border bg-white overflow-hidden">
         <div className="flex items-center gap-1.5 px-3 py-2 bg-stacked-container text-[11px] font-medium text-ink-strong">
           <GlyphLock size={12} />
           Smile ID · secure window

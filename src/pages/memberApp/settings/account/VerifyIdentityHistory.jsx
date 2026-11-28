@@ -25,7 +25,7 @@ const STATUS_FILTERS = [
 function StatusBadge({ status }) {
   const { label, cls } = kycStatusStyle(status);
   return (
-    <span className={`inline-block text-xs font-semibold rounded-md py-0.5 px-2.5 ${cls}`}>
+    <span className={`inline-block text-xs font-semibold rounded-sm py-0.5 px-2.5 ${cls}`}>
       {label}
     </span>
   );
@@ -38,7 +38,7 @@ function Dropdown({ value, onChange, options }) {
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="appearance-none bg-white border border-surface-container-border rounded-lg pl-3 pr-8 py-2 text-sm text-ink outline-none cursor-pointer min-w-[130px] focus:border-[#002FA7] transition-colors"
+        className="appearance-none bg-white border border-surface-container-border rounded-sm pl-3 pr-8 py-2 text-sm text-ink outline-none cursor-pointer min-w-[130px] focus:border-[#002FA7] transition-colors"
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>
@@ -89,7 +89,7 @@ export default function VerifyIdentityHistory() {
         {isLoading && <VerificationAttemptsSkeleton />}
 
         {isError && (
-          <div className="border border-surface-container-border bg-white rounded-2xl p-5 text-center">
+          <div className="border border-surface-container-border bg-white rounded-sm p-5 text-center">
             <p className="text-sm text-danger m-0 mb-3">
               {getErrorMessage(error, "Couldn't load history.")}
             </p>
@@ -100,7 +100,7 @@ export default function VerifyIdentityHistory() {
         )}
 
         {!isLoading && !isError && attempts.length === 0 && (
-          <div className="border border-surface-container-border bg-white rounded-2xl p-8 flex flex-col items-center text-center">
+          <div className="border border-surface-container-border bg-white rounded-sm p-8 flex flex-col items-center text-center">
             <div className="w-[52px] h-[52px] rounded-full bg-stacked-container flex items-center justify-center mb-2">
               <Inbox size={22} className="text-ink-faint" />
             </div>
@@ -112,7 +112,7 @@ export default function VerifyIdentityHistory() {
         )}
 
         {!isLoading && !isError && attempts.length > 0 && (
-          <div className="bg-surface-container rounded-2xl border border-surface-container-border overflow-hidden">
+          <div className="bg-surface-container rounded-sm border border-surface-container-border overflow-hidden">
             {attempts.map((a, i) => (
               <div
                 key={a.id}

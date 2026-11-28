@@ -36,7 +36,7 @@ export default function Security() {
       />
 
       <div className="px-4 md:mx-auto md:w-full md:max-w-3xl">
-        <div className="rounded-xl bg-surface-container border border-black/10 overflow-hidden">
+        <div className="rounded-sm bg-surface-container border border-black/10 overflow-hidden">
           {ITEMS.map(({ Icon, label, desc, to }, i) => (
             <button
               key={label}

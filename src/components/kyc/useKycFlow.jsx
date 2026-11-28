@@ -162,15 +162,11 @@ export default function useKycFlow({ onDismiss, onHistory, onComplete } = {}) {
   );
   const row = (sec, pri) =>
     sec ? (
-      <div className="flex items-center gap-3 w-full">
+      <div className="flex w-full items-center gap-3 sm:justify-end">
         {sec}
-        {pri}
+        <div className="flex flex-1 sm:w-[240px] sm:flex-none">{pri}</div>
       </div>
     ) : (
-      // Lone primary: `flex-1` is what makes it span the footer, so cap the
-      // box it fills rather than the modal itself -- centred, not full bleed.
-      // Two-action footers above are untouched: there the primary still
-      // absorbs the space the secondary leaves behind.
       <div className="flex w-full max-w-[320px] mx-auto">{pri}</div>
     );
 

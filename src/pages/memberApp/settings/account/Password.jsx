@@ -83,7 +83,7 @@ export default function Password() {
       />
 
       <div className="px-4 md:mx-auto md:w-full md:max-w-3xl">
-        <div className="border border-surface-container-border bg-white rounded-2xl p-4 flex flex-col gap-3.5">
+        <div className="border border-surface-container-border bg-white rounded-sm p-4 flex flex-col gap-3.5">
           <PasswordField
             label="Current Password"
             value={form.currentPassword}

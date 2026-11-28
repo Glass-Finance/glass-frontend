@@ -31,7 +31,7 @@ function monthShort(label) {
 function StatusBadge({ status }) {
   const { label, cls } = transactionStatusStyle(status);
   return (
-    <span className={`inline-block text-xs font-semibold rounded-md py-0.5 px-2.5 ${cls}`}>
+    <span className={`inline-block text-xs font-semibold rounded-sm py-0.5 px-2.5 ${cls}`}>
       {label}
     </span>
   );
@@ -51,7 +51,7 @@ function Dropdown({ value, options, onChange, optionLabel = (opt) => opt }) {
       {open && (
         <>
           <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
-          <div className="border border-surface-container-border absolute left-0 bg-white rounded-[10px] shadow-[0_4px_16px_rgba(0,0,0,0.1)] z-20 min-w-[140px] overflow-hidden [top:calc(100%+6px)]">
+          <div className="border border-surface-container-border absolute left-0 bg-white rounded-sm shadow-[0_4px_16px_rgba(0,0,0,0.1)] z-20 min-w-[140px] overflow-hidden [top:calc(100%+6px)]">
             {options.map((opt) => (
               <button
                 key={opt}
@@ -239,7 +239,7 @@ export default function Transactions() {
         groups.map(([label, txs]) => (
           <div
             key={label}
-            className="bg-surface-container rounded-2xl mx-3 mt-0 mb-3 overflow-hidden md:mx-0"
+            className="bg-surface-container rounded-sm mx-3 mt-0 mb-3 overflow-hidden md:mx-0"
           >
             <div className="py-3 px-5 flex items-center gap-1.5 border-b border-stacked-container">
               <span className="text-sm font-bold text-[#2563eb]">{label}</span>

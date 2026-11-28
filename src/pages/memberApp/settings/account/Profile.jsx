@@ -20,7 +20,7 @@ import MemberPageHeader from "../../../../components/memberApp/MemberPageHeader"
 // spec lives now. Kept separate rather than reusing TextInput's own class
 // string here since these aren't real <input> elements.
 const readOnlyFieldCls =
-  "w-full h-12 min-h-8 py-1 px-4 rounded-lg border-[1.5px] border-[#E0E0E0] text-placeholder text-ink outline-none box-border transition-all";
+  "w-full h-12 min-h-8 py-1 px-4 rounded-sm border-[1.5px] border-[#E0E0E0] text-placeholder text-ink outline-none box-border transition-all";
 
 export default function Profile() {
   const navigate = useNavigate();
@@ -153,7 +153,7 @@ export default function Profile() {
           <p className="text-[13px] text-ink-ghost m-0">{isLoading ? "Loading…" : user?.email}</p>
         </div>
 
-        <div className="border border-surface-container-border bg-white rounded-2xl p-4 flex flex-col gap-3.5">
+        <div className="border border-surface-container-border bg-white rounded-sm p-4 flex flex-col gap-3.5">
           <div>
             <label htmlFor="member-first-name" className="text-xs text-ink-ghost block mb-1.5">
               First Name

@@ -64,7 +64,7 @@ function normalizeLinkToObligation(link) {
 // ─── Saved-method icon ────────────────────────────────────────────────────────
 function MethodIcon() {
   return (
-    <div className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 bg-brand-wash">
+    <div className="w-9 h-9 rounded-sm flex items-center justify-center flex-shrink-0 bg-brand-wash">
       <Landmark size={16} className="text-brand-deep" />
     </div>
   );
@@ -251,14 +251,14 @@ export default function PaymentSummary() {
 
       {/* ── Test mode banner ── */}
       {isTestMode && (
-        <div className="mx-4 mb-3 rounded-xl px-4 py-3 bg-warning-wash border-[1.5px] border-[#FCD34D]">
+        <div className="mx-4 mb-3 rounded-sm px-4 py-3 bg-warning-wash border-[1.5px] border-[#FCD34D]">
           <p className="text-[12px] font-bold text-amber-800 mb-1.5">
             🧪 Test Mode — No real money is charged
           </p>
           <p className="text-[11px] text-amber-700 mb-2">
             Use the card details below to complete this payment:
           </p>
-          <div className="rounded-lg px-3 py-2.5 flex flex-col gap-1 bg-[#FEF3C7]">
+          <div className="rounded-sm px-3 py-2.5 flex flex-col gap-1 bg-[#FEF3C7]">
             <div className="flex justify-between text-[11px]">
               <span className="text-amber-700">Card number</span>
               <span className="font-mono font-bold text-amber-900 tracking-wide">
@@ -287,7 +287,7 @@ export default function PaymentSummary() {
 
       <div className="mx-4 flex flex-col gap-3 px-0 pt-2 md:mx-auto md:w-full md:max-w-2xl md:pt-0">
         {/* ── Card 1: Community + saved method ── */}
-        <div className="bg-surface-container rounded-2xl px-4 py-4 md:bg-white md:border md:border-surface-container-border">
+        <div className="bg-surface-container rounded-sm px-4 py-4 md:bg-white md:border md:border-surface-container-border">
           {/* Community row */}
           <div className="flex items-center gap-3 pb-4 border-b border-gray-100">
             <div
@@ -307,7 +307,7 @@ export default function PaymentSummary() {
             <span className="text-[14px] font-medium text-gray-900">{communityName}</span>
           </div>
 
-          <div className="bg-[#FFFFFF66] rounded-xl px-4 py-3">
+          <div className="bg-[#FFFFFF66] rounded-sm px-4 py-3">
             {savedMethod ? (
               <div className="flex items-center justify-between py-1">
                 <div className="flex items-center gap-2.5">
@@ -358,7 +358,7 @@ export default function PaymentSummary() {
         </div>
 
         {/* ── Card 2: Plan details ── */}
-        <div className="bg-surface-container rounded-2xl px-4 py-4">
+        <div className="bg-surface-container rounded-sm px-4 py-4">
           <p className="text-[14px] font-normal text-gray-900 mb-4">Plan Details</p>
 
           <div className="flex items-center justify-between mb-3">

@@ -24,7 +24,7 @@ function CommunityAvatar({ name, logo }) {
   const initials = (name ?? "?").trim().slice(0, 2).toUpperCase();
   return (
     <div
-      className={`w-[72px] h-[72px] rounded-[18px] text-white flex items-center justify-center text-2xl font-bold overflow-hidden mx-auto mt-0 mb-5 ${logo?.url ? "bg-transparent" : "bg-brand-deep"}`}
+      className={`w-[72px] h-[72px] rounded-sm text-white flex items-center justify-center text-2xl font-bold overflow-hidden mx-auto mt-0 mb-5 ${logo?.url ? "bg-transparent" : "bg-brand-deep"}`}
     >
       {logo?.url ? <PulseImg src={logo.url} className="w-full h-full" /> : initials}
     </div>
@@ -76,7 +76,7 @@ export default function InvitePopup() {
     /* Full-screen backdrop */
     <div className="fixed inset-0 bg-black/20 z-[200] flex items-center justify-center py-0 px-6">
       {/* Modal card */}
-      <div className="w-full max-w-[360px] bg-surface-bg rounded-2xl pt-9 px-6 pb-7 text-center">
+      <div className="w-full max-w-[360px] bg-surface-bg rounded-sm pt-9 px-6 pb-7 text-center">
         {/* Community avatar */}
         <CommunityAvatar name={invite.community?.name} logo={invite.community?.logo} />
 

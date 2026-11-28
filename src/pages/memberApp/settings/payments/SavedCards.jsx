@@ -30,7 +30,7 @@ export default function SavedCards() {
         {data.length > 0 && (
           <p className="text-[14px] font-medium text-black/60 mt-0 mx-1 mb-2">Saved Cards</p>
         )}
-        <div className="rounded-xl bg-surface-container border border-black/10 overflow-hidden">
+        <div className="rounded-sm bg-surface-container border border-black/10 overflow-hidden">
           {isLoading ? (
             <SavedCardsSkeleton />
           ) : error ? (
@@ -41,7 +41,7 @@ export default function SavedCards() {
             // Shaped like a real card row below (same w-9 h-9 rounded-[10px]
             // icon tile, same flex layout) but dashed and empty.
             <div className="flex items-center gap-3 py-3.5 px-4">
-              <div className="w-9 h-9 rounded-[10px] flex-shrink-0 border-2 border-dashed border-gray-200" />
+              <div className="w-9 h-9 rounded-sm flex-shrink-0 border-2 border-dashed border-gray-200" />
               <p className="text-sm text-ink-ghost m-0">No saved cards yet</p>
             </div>
           ) : (
@@ -50,7 +50,7 @@ export default function SavedCards() {
                 key={item.id}
                 className={`flex items-center gap-3 py-3.5 px-4 ${i < data.length - 1 ? "border-b border-black/10" : "border-b-0"}`}
               >
-                <div className="w-9 h-9 rounded-[10px] bg-brand-wash flex items-center justify-center flex-shrink-0">
+                <div className="w-9 h-9 rounded-sm bg-brand-wash flex items-center justify-center flex-shrink-0">
                   <CreditCard size={16} className="text-brand-deep" />
                 </div>
                 <div className="flex-1 min-w-0">

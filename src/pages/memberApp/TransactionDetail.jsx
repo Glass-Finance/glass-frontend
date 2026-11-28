@@ -16,7 +16,7 @@ function StatusPill({ status }) {
   const { label, ...s } = transactionStatusStyle(status);
   return (
     <span
-      className={`inline-flex items-center gap-1.5 text-sm font-semibold rounded-lg py-1.5 px-3.5 ${s.cls}`}
+      className={`inline-flex items-center gap-1.5 text-sm font-semibold rounded-sm py-1.5 px-3.5 ${s.cls}`}
     >
       {label === "Success" && (
         <span
@@ -77,7 +77,7 @@ export default function TransactionDetail() {
       ) : (
         <div className="py-0 px-4 flex flex-col gap-3 md:px-0">
           {/* Amount card */}
-          <div className="bg-white rounded-2xl pt-7 px-5 pb-7 border border-surface-container-border flex flex-col items-center gap-3">
+          <div className="bg-white rounded-sm pt-7 px-5 pb-7 border border-surface-container-border flex flex-col items-center gap-3">
             <p className="text-[34px] font-bold text-ink m-0 tracking-[-0.5px]">
               {formatNaira(tx.amount, { decimals: 2 })}
             </p>
@@ -98,7 +98,7 @@ export default function TransactionDetail() {
           </div>
 
           {/* Details card */}
-          <div className="bg-white rounded-2xl pt-[18px] px-5 pb-[18px] border border-surface-container-border">
+          <div className="bg-white rounded-sm pt-[18px] px-5 pb-[18px] border border-surface-container-border">
             <p className="text-[15px] font-semibold text-ink mt-0 mx-0 mb-1.5">
               Transaction Details
             </p>

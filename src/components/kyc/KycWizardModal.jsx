@@ -47,7 +47,7 @@ function WizardContent({ onClose, historyPath, onComplete }) {
       closeDisabled={flow.closeDisabled}
       headerClassName="border-b border-gray-100"
       headerExtra={
-        <div className="relative overflow-hidden px-5 sm:px-6 pb-3.5 pt-1">
+        <div className="relative overflow-hidden px-5 sm:px-6 pb-4.5 pt-1">
           <img
             src={glassLogo}
             alt=""

@@ -15,7 +15,7 @@ export function UpcomingPaymentsSkeleton() {
         <div
           key={index}
           aria-hidden="true"
-          className="flex items-center justify-between gap-3 rounded-2xl border border-surface-container-border bg-white px-4 py-[18px]"
+          className="flex items-center justify-between gap-3 rounded-sm border border-surface-container-border bg-white px-4 py-[18px]"
         >
           <div className="min-w-0 flex-1">
             <Skeleton className="mb-2 h-5 w-28" />
@@ -33,7 +33,7 @@ export function TransactionsSkeleton() {
   return (
     <SkeletonRegion
       label="Loading payment history"
-      className="mx-3 mb-3 overflow-hidden rounded-2xl bg-surface-container md:mx-0"
+      className="mx-3 mb-3 overflow-hidden rounded-sm bg-surface-container md:mx-0"
     >
       <div aria-hidden="true" className="border-b border-stacked-container px-5 py-3">
         <Skeleton className="h-4 w-28" />
@@ -50,7 +50,7 @@ export function TransactionsSkeleton() {
           </div>
           <div className="flex flex-shrink-0 flex-col items-end gap-2">
             <Skeleton className="h-4 w-20" />
-            <Skeleton className="h-5 w-16 rounded-md" />
+            <Skeleton className="h-5 w-16 rounded-sm" />
           </div>
         </div>
       ))}
@@ -65,10 +65,10 @@ export function InviteCardsSkeleton({ count = 2 }) {
         <div
           key={index}
           aria-hidden="true"
-          className="rounded-2xl border border-surface-container-border bg-white p-3.5"
+          className="rounded-sm border border-surface-container-border bg-white p-3.5"
         >
           <div className="mb-3.5 flex items-center gap-3">
-            <Skeleton className="h-10 w-10 flex-shrink-0 rounded-[10px]" />
+            <Skeleton className="h-10 w-10 flex-shrink-0 rounded-sm" />
             <div className="flex-1">
               <Skeleton className="mb-2 h-4 w-2/3 max-w-48" />
               <Skeleton className="h-3 w-28" />
@@ -88,7 +88,7 @@ export function NotificationsSkeleton() {
   return (
     <SkeletonRegion
       label="Loading notifications"
-      className="flex flex-col gap-4 rounded-2xl border border-surface-container-border bg-white p-4"
+      className="flex flex-col gap-4 rounded-sm border border-surface-container-border bg-white p-4"
     >
       <div aria-hidden="true">
         <Skeleton className="mb-3 h-4 w-20" />
@@ -117,13 +117,13 @@ export function CommunityCardsSkeleton() {
           <div
             key={index}
             aria-hidden="true"
-            className="rounded-g-2 border border-surface-container-border bg-white p-5"
+            className="rounded-sm border border-surface-container-border bg-white p-5"
           >
             <div className="flex min-h-[54px] items-start gap-3.5">
               <Skeleton className="h-[52px] w-[52px] flex-shrink-0 rounded-full" />
               <div className="flex-1 pt-1">
                 <Skeleton className="mb-2 h-4 w-3/4" />
-                <Skeleton className="h-5 w-16 rounded-g-1" />
+                <Skeleton className="h-5 w-16 rounded-sm" />
               </div>
               <Skeleton className="h-8 w-8 rounded-full" />
             </div>
@@ -139,9 +139,9 @@ export function CommunityCardsSkeleton() {
           <div
             key={index}
             aria-hidden="true"
-            className="flex items-center gap-3 rounded-2xl border border-surface-container-border bg-white p-3.5"
+            className="flex items-center gap-3 rounded-sm border border-surface-container-border bg-white p-3.5"
           >
-            <Skeleton className="h-11 w-11 flex-shrink-0 rounded-xl" />
+            <Skeleton className="h-11 w-11 flex-shrink-0 rounded-sm" />
             <div className="flex-1">
               <Skeleton className="mb-2 h-4 w-2/3" />
               <Skeleton className="h-3 w-16" />
@@ -163,7 +163,7 @@ export function SavedCardsSkeleton() {
           aria-hidden="true"
           className={`flex items-center gap-3 border-black/10 px-4 py-3.5 ${index === 0 ? "border-b" : ""}`}
         >
-          <Skeleton className="h-9 w-9 flex-shrink-0 rounded-[10px]" />
+          <Skeleton className="h-9 w-9 flex-shrink-0 rounded-sm" />
           <div className="flex-1">
             <Skeleton className="mb-2 h-4 w-40" />
             <Skeleton className="h-3 w-24" />
@@ -202,11 +202,11 @@ export function ManagePlanCardsSkeleton() {
         <div
           key={index}
           aria-hidden="true"
-          className="overflow-hidden rounded-2xl border border-surface-container-border bg-white"
+          className="overflow-hidden rounded-sm border border-surface-container-border bg-white"
         >
           <div className="px-4 pb-3.5 pt-4">
             <div className="mb-3 flex items-center justify-between">
-              <Skeleton className="h-11 w-11 rounded-[10px]" />
+              <Skeleton className="h-11 w-11 rounded-sm" />
               <Skeleton className="h-6 w-20 rounded-full" />
             </div>
             <Skeleton className="mb-2 h-5 w-28" />
@@ -230,7 +230,7 @@ export function VerificationAttemptsSkeleton() {
   return (
     <SkeletonRegion
       label="Loading verification history"
-      className="overflow-hidden rounded-2xl border border-surface-container-border bg-surface-container"
+      className="overflow-hidden rounded-sm border border-surface-container-border bg-surface-container"
     >
       {Array.from({ length: 4 }, (_, index) => (
         <div
@@ -242,7 +242,7 @@ export function VerificationAttemptsSkeleton() {
             <Skeleton className="mb-2 h-4 w-32" />
             <Skeleton className="h-3 w-48 max-w-full" />
           </div>
-          <Skeleton className="h-6 w-20 flex-shrink-0 rounded-md" />
+          <Skeleton className="h-6 w-20 flex-shrink-0 rounded-sm" />
         </div>
       ))}
     </SkeletonRegion>
@@ -254,9 +254,9 @@ export function TwoFactorSettingsSkeleton() {
     <SkeletonRegion label="Loading security settings" className="flex flex-col gap-4">
       <div
         aria-hidden="true"
-        className="flex items-center gap-3.5 rounded-2xl border border-surface-container-border bg-white px-4 py-5"
+        className="flex items-center gap-3.5 rounded-sm border border-surface-container-border bg-white px-4 py-5"
       >
-        <Skeleton className="h-11 w-11 flex-shrink-0 rounded-xl" />
+        <Skeleton className="h-11 w-11 flex-shrink-0 rounded-sm" />
         <div className="flex-1">
           <Skeleton className="mb-2 h-4 w-48 max-w-full" />
           <Skeleton className="h-3.5 w-20" />
@@ -264,7 +264,7 @@ export function TwoFactorSettingsSkeleton() {
       </div>
       <div
         aria-hidden="true"
-        className="overflow-hidden rounded-2xl border border-surface-container-border bg-white"
+        className="overflow-hidden rounded-sm border border-surface-container-border bg-white"
       >
         {Array.from({ length: 3 }, (_, index) => (
           <div
