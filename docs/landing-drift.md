@@ -1,21 +1,24 @@
 # Landing drift: what `check:landing-sync` reports, and what to do about it
 
 `npm run check:landing-sync` compares every file present in **both** this repo and
-`glass-waitlist-v1` under a shared path and requires them to be byte-identical. This file
-records what it currently reports, because the answer is not "nothing to do" — the check
-exits `1` on purpose.
+`glass-waitlist-v1` under a shared path and requires them to be byte-identical.
+
+**Current status (2026-11-29):** the check passes — 35 shared files are identical and 22 are
+allowlisted differences. The detailed breakdown below is the historical measurement that
+motivated the sync, not the current output.
 
 Two buckets, and the difference matters:
 
-- **Allowlisted** (13 files) — permanently different by design. Listed in
-  `INTENTIONALLY_DIVERGENT` in `scripts/check-landing-sync.mjs`, each with its reason. Do not
-  "fix" these by copying; they are correct as they are.
-- **Real drift** (20 files) — genuine unported changes or missed migrations. These fail the
-  check on purpose.
+- **Allowlisted** (22 files now, 13 at the time of the original measurement) — permanently
+  different by design. Listed in `INTENTIONALLY_DIVERGENT` in
+  `scripts/check-landing-sync.mjs`, each with its reason. Do not "fix" these by copying; they
+  are correct as they are.
+- **Real drift** (0 now, 20 at the time of the original measurement) — genuine unported
+  changes or missed migrations.
 
-Measured against both repos' `origin/main` on 2026-10-19.
+Originally measured against both repos' `origin/main` on 2026-10-19.
 
-## Bucket A — real drift, grouped by cause
+## Bucket A — historical real drift, grouped by cause
 
 ### A1. Design-token migration not ported (9 files)
 
@@ -96,7 +99,7 @@ need it too (it is not currently a shared path, so the checker does not see it).
 | `src/components/common/CTASection.jsx`            | Doc-comment drift only (the app added a header describing `buttonHoverVariant`).                                                                                                                                                                                                                                                                          |
 | `src/components/ui/VariableProximity.jsx`         | Doc-comment drift only (the app added an explanatory comment above the rAF loop).                                                                                                                                                                                                                                                                         |
 
-## Bucket B — allowlisted, do not "fix"
+## Bucket B — historical allowlist, do not "fix"
 
 | File                                                                                  | Why it can never match                                                                                                                                                                      |
 | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -120,7 +123,7 @@ could never pass for it. It is covered by a warning block inside the document in
 has no automated guard at all, and its drift is invisible to this check. Worth a periodic
 manual read if the marketing site keeps diverging.
 
-## Suggested order
+## Historical suggested order
 
 1. **A1 + A2 together** — define the `--color-*` tokens in the marketing `src/index.css`, then
    port the token migration and the `CloudImage` migration. Both are prerequisites for
@@ -128,4 +131,4 @@ manual read if the marketing site keeps diverging.
 2. **A3 comment-only files** (`CTASection`, `VariableProximity`) — trivial, clear the noise.
 3. **`Button.jsx` `sm-tight`** — get a design decision first; it is not a mechanical port.
 4. **Re-run `npm run check:landing-sync`** with the sibling checked out next to this repo. It
-   will still exit 1 until all of the above is ported; that is the intended signal.
+   exited 1 until the above was ported; that was the intended signal.
