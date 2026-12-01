@@ -61,47 +61,33 @@ describe("client.js cookie authentication", () => {
     expect(mockAxiosPost).toHaveBeenCalledTimes(1);
     const [url, payload, config] = mockAxiosPost.mock.calls[0];
     expect(url).toContain("/auth/token/refresh");
-    expect(payload).toEqual({ cookieAuth: true, deviceInfo: expect.any(String) });
+    expect(payload).toEqual({});
     expect(config).toEqual(
       expect.objectContaining({
         withCredentials: true,
         withXSRFToken: true,
-        headers: expect.objectContaining({ "Idempotency-Key": expect.any(String) }),
       }),
     );
     expect(localStorage.getItem("accessToken")).toBeNull();
     expect(localStorage.getItem("refreshToken")).toBeNull();
   });
 
-  it("recovers from a CSRF failure and reuses the same idempotency key", async () => {
-    let protectedCalls = 0;
-    client.defaults.adapter = (config) => {
-      protectedCalls += 1;
-      return protectedCalls === 1
-        ? response(config, 401, { message: "Unauthorized" })
-        : response(config, 200, { data: { ok: true } });
-    };
-    mockAxiosPost
-      .mockImplementationOnce((url, payload, config) =>
-        response(config, 403, { message: "CSRF_TOKEN_MISSING" }),
-      )
-      .mockImplementationOnce((url, payload, config) =>
-        response(config, 200, { data: { userId: "user-1" } }),
-      );
-    mockAxiosGet.mockResolvedValue({ data: { success: true } });
-
-    await client.get("/members/me");
-
-    expect(mockAxiosGet).toHaveBeenCalledWith(
-      "/api/v1/auth/csrf",
-      expect.objectContaining({ withCredentials: true }),
+  it("does not retry cookie refresh after a CSRF failure without a backend recovery endpoint", async () => {
+    client.defaults.adapter = (config) => response(config, 401, { message: "Unauthorized" });
+    mockAxiosPost.mockImplementationOnce((url, payload, config) =>
+      response(config, 403, { message: "Invalid CSRF token" }),
     );
-    const firstConfig = mockAxiosPost.mock.calls[0][2];
-    const secondConfig = mockAxiosPost.mock.calls[1][2];
-    expect(firstConfig.headers["Idempotency-Key"]).toBe(secondConfig.headers["Idempotency-Key"]);
+
+    await expect(client.get("/members/me")).rejects.toMatchObject({
+      response: { status: 403 },
+    });
+
+    expect(mockAxiosPost).toHaveBeenCalledTimes(1);
+    expect(mockAxiosGet).not.toHaveBeenCalled();
+    expect(localStorage.getItem("glass_cookie_session")).toBe("1");
   });
 
-  it("preserves the cookie session after bounded transient refresh failures", async () => {
+  it("does not replay a refresh after an uncertain server error", async () => {
     client.defaults.adapter = (config) => response(config, 401, { message: "Unauthorized" });
     mockAxiosPost.mockImplementation((url, payload, config) =>
       response(config, 503, { message: "Temporarily unavailable" }),
@@ -111,7 +97,7 @@ describe("client.js cookie authentication", () => {
       response: { status: 503 },
     });
 
-    expect(mockAxiosPost).toHaveBeenCalledTimes(2);
+    expect(mockAxiosPost).toHaveBeenCalledTimes(1);
     expect(localStorage.getItem("glass_cookie_session")).toBe("1");
   });
 });

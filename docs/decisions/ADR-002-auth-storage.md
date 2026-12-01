@@ -13,7 +13,7 @@ Bearer-token authentication remains the default and stores access and refresh to
 
 ## Rollout decision
 
-Keep cookie mode disabled until staging verifies the same-origin proxy, forwarded-origin/client-IP behavior, Secure cookie and CSRF lifecycle, refresh replay handling, logout, and realtime family revocation. Enabling it requires existing bearer sessions to sign in again; there is no implicit bearer-to-cookie conversion during restore. The backend remains compatible with bearer clients during rollout.
+Keep cookie mode disabled until staging verifies the same-origin proxy, forwarded-origin/client-IP behavior, Secure cookie and CSRF lifecycle, refresh coordination, logout, and realtime logout behavior. The backend issues the readable CSRF cookie during successful cookie authentication; there is no separate CSRF bootstrap endpoint or documented idempotent refresh replay contract. The frontend must not automatically retry an uncertain refresh. Enabling cookie mode requires existing bearer sessions to authenticate again; there is no implicit bearer-to-cookie conversion during restore. The backend remains compatible with bearer clients during rollout.
 
 ## Addendum: CodeQL `js/clear-text-storage-of-sensitive-data` on `glass_user`
 
@@ -65,19 +65,18 @@ which is silent and wrong.
 
 Added 2026-11-15.
 
-The backend accepts `cookieAuth: true` on session-issuing requests and returns
-HttpOnly authentication cookies; cookie-authenticated writes require the
-readable `XSRF-TOKEN` cookie to be mirrored in `X-XSRF-TOKEN`. Because the
-auth cookies are host-only, the frontend must use a same-origin proxy rather
+The backend accepts `cookieAuth: true` on session-completing requests and
+returns HttpOnly authentication cookies. Successful cookie authentication
+also issues the readable `XSRF-TOKEN` cookie; cookie-authenticated writes,
+refresh, and logout require its value in `X-XSRF-TOKEN`. Because the auth and
+CSRF cookies are host-only, the frontend must use a same-origin proxy rather
 than call the API host directly.
 
 The client has the gated implementation and Vercel/Vite proxy configuration,
-but has not been enabled in a verified deployment. The backend now provides
-`/auth/csrf` bootstrap and stable CSRF error codes. Refresh requests use a
-stable per-operation idempotency key; backend row locking and a bounded
-same-key replay window recover a response lost during rotation. Session-family
-claims also support access-token revocation and realtime ticket/stream
-invalidation. These mechanisms do not replace staging verification.
+but has not been enabled in a verified deployment. The current backend
+contract has no CSRF bootstrap endpoint and does not document idempotent
+refresh replay. The client therefore uses the CSRF cookie issued during
+authentication and does not automatically retry an uncertain refresh.
 
 The feature flag remains off until the acceptance checklist in
 [`authentication.md`](../authentication.md#cookie-auth-rollout-gate) passes,

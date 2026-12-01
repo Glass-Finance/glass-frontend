@@ -27,7 +27,6 @@ import { login as apiLogin, logout as apiLogout, storeAuthSession } from "../ser
 import { getMe, completeOnboarding as apiCompleteOnboarding } from "../api/members";
 import {
   COOKIE_AUTH_ENABLED,
-  bootstrapCsrfToken,
   setSessionRestoring,
 } from "../api/client";
 import { fetchCompleteMyCommunityList } from "../api/communityList";
@@ -592,7 +591,6 @@ export function AuthProvider({ children }) {
       if (needsRewrite) writeStoredUser(restoredUser);
       setUser(restoredUser);
       try {
-        if (COOKIE_AUTH_ENABLED) await bootstrapCsrfToken();
         if (cancelled || getSessionEpoch() !== restoreEpoch) return;
         const verified = await hydrateUserProfile({ throwOnFailure: true });
         if (cancelled || getSessionEpoch() !== restoreEpoch) return;

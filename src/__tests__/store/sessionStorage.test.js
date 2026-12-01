@@ -34,7 +34,7 @@ describe("sessionStorage — single owner of session keys", () => {
         "glass_member_community",
       ]),
     );
-    expect(SESSION_KEYS).toHaveLength(9);
+    expect(SESSION_KEYS).toHaveLength(8);
   });
 
   it("persistSession stores tokens + identity without writing literal 'undefined'", () => {

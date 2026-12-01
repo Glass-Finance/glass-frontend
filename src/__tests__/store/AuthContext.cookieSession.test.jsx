@@ -2,8 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
-const { bootstrapCsrfToken, getMe, getCommunities } = vi.hoisted(() => ({
-  bootstrapCsrfToken: vi.fn(),
+const { getMe, getCommunities } = vi.hoisted(() => ({
   getMe: vi.fn(),
   getCommunities: vi.fn(),
 }));
@@ -11,7 +10,6 @@ let useAuth;
 
 vi.mock("../../api/client", () => ({
   COOKIE_AUTH_ENABLED: true,
-  bootstrapCsrfToken,
   setSessionRestoring: vi.fn(),
   default: { get: vi.fn() },
 }));
@@ -44,7 +42,6 @@ describe("AuthContext cookie session restore", () => {
 
   beforeEach(async () => {
     vi.resetModules();
-    bootstrapCsrfToken.mockReset().mockResolvedValue(undefined);
     getMe.mockReset().mockResolvedValue({
       data: { data: { id: "user-1", email: "member@example.com", platformRole: "USER" } },
     });
@@ -55,7 +52,7 @@ describe("AuthContext cookie session restore", () => {
     ({ AuthProvider, useAuth } = await import("../../store/AuthContext"));
   });
 
-  it("bootstraps CSRF and verifies cookie sessions without restoring bearer tokens", async () => {
+  it("verifies cookie sessions without a CSRF bootstrap request or bearer tokens", async () => {
     const queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
     });
@@ -69,7 +66,6 @@ describe("AuthContext cookie session restore", () => {
 
     await waitFor(() => expect(screen.getByTestId("loading").textContent).toBe("false"));
 
-    expect(bootstrapCsrfToken).toHaveBeenCalledTimes(1);
     expect(getMe).toHaveBeenCalledTimes(1);
     expect(screen.getByTestId("user-id").textContent).toBe("user-1");
     expect(screen.getByTestId("token").textContent).toBe("cookie-session");

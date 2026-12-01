@@ -5,7 +5,6 @@ import {
   getSessionEpoch,
   applyRefreshedTokens,
   clearSessionStorage,
-  getOrCreateRefreshOperationKey,
 } from "../store/sessionStorage";
 import {
   coordinateRefresh,
@@ -127,16 +126,6 @@ function retryDelayMs(attempt) {
   return Math.random() * ceiling;
 }
 
-function isCsrfFailure(error) {
-  const code = error?.response?.data?.message ?? error?.response?.data?.error;
-  return code === "CSRF_TOKEN_MISSING" || code === "CSRF_TOKEN_INVALID";
-}
-
-function isRefreshRetryable(error) {
-  const status = error?.response?.status;
-  return !error?.response || status === 502 || status === 503 || status === 504;
-}
-
 function getErrorStatus(error) {
   if (!error || typeof error !== "object") return null;
   const errorRecord = /** @type {Record<string, unknown>} */ (error);
@@ -146,14 +135,6 @@ function getErrorStatus(error) {
       ? /** @type {Record<string, unknown>} */ (errorRecord.response)
       : null;
   return typeof response?.status === "number" ? response.status : null;
-}
-
-export async function bootstrapCsrfToken() {
-  if (!COOKIE_AUTH_ENABLED) return;
-  return axios.get(`${client.defaults.baseURL}/auth/csrf`, {
-    timeout: REQUEST_TIMEOUT_MS,
-    withCredentials: true,
-  });
 }
 
 // ── Attach JWT to every request ───────────────────────────────────────────────
@@ -167,9 +148,9 @@ client.interceptors.request.use((config) => {
 // One shared promise per refresh cycle per tab (see refreshCoordinator.js
 // for the cross-tab election that sits in front of it): the first 401 to
 // arrive creates it, concurrent 401s await the same promise instead of
-// firing their own refresh calls. The promise is cleared in `finally` so
-// the next expiry cycle starts fresh. Backend contract is unchanged:
-// POST /api/v1/auth/token/refresh — body: { refreshToken, deviceInfo }.
+// firing their own refresh calls. Cookie mode sends an empty body and uses
+// the refresh cookie; bearer mode sends { refreshToken, deviceInfo }. The
+// promise is cleared in `finally` so the next expiry cycle starts fresh.
 /** @type {Promise<string | null> | null} */
 let refreshPromise = null;
 /**
@@ -180,39 +161,16 @@ let refreshPromise = null;
 let refreshPromiseEpoch = null;
 
 function doRefresh(refreshToken, epoch) {
-  const idempotencyKey = getOrCreateRefreshOperationKey();
   const payload = COOKIE_AUTH_ENABLED
-    ? { cookieAuth: true, deviceInfo: navigator.userAgent }
+    ? {}
     : { refreshToken, deviceInfo: navigator.userAgent };
   const config = {
     timeout: REQUEST_TIMEOUT_MS,
     withCredentials: COOKIE_AUTH_ENABLED,
     withXSRFToken: COOKIE_AUTH_ENABLED,
-    headers: { "Idempotency-Key": idempotencyKey },
   };
-  let csrfRecovered = false;
-  let networkRetried = false;
 
-  async function send() {
-    while (true) {
-      try {
-        return await axios.post(`${client.defaults.baseURL}/auth/token/refresh`, payload, config);
-      } catch (error) {
-        if (COOKIE_AUTH_ENABLED && !csrfRecovered && isCsrfFailure(error)) {
-          csrfRecovered = true;
-          await bootstrapCsrfToken();
-          continue;
-        }
-        if (!networkRetried && isRefreshRetryable(error)) {
-          networkRetried = true;
-          continue;
-        }
-        throw error;
-      }
-    }
-  }
-
-  return send().then((res) => {
+  return axios.post(`${client.defaults.baseURL}/auth/token/refresh`, payload, config).then((res) => {
     const data = res.data?.data ?? res.data;
     if (!data || (!COOKIE_AUTH_ENABLED && !data.accessToken)) {
       throw new Error("Refresh response did not contain a valid session");

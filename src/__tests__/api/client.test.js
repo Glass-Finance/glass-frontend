@@ -93,9 +93,7 @@ describe("client.js auth-refresh interceptor", () => {
         refreshToken: "real-refresh-token",
         deviceInfo: expect.any(String),
       },
-      expect.objectContaining({
-        headers: expect.objectContaining({ "Idempotency-Key": expect.any(String) }),
-      }),
+      expect.objectContaining({ withCredentials: false }),
     );
     expect(localStorage.getItem("accessToken")).toBe("fresh-token");
     expect(localStorage.getItem("refreshToken")).toBe("fresh-refresh");

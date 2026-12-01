@@ -15,7 +15,6 @@ export const SESSION_KEYS = [
   "userEmail",
   "glass_community",
   "glass_member_community",
-  "glass_refresh_operation_key",
   "glass_cookie_session",
 ];
 
@@ -74,7 +73,6 @@ export const SESSION_TRANSIENT_KEYS = ["glass_reset_otp"];
 
 export const KEY_TOKEN = "accessToken";
 export const KEY_REFRESH_TOKEN = "refreshToken";
-export const KEY_REFRESH_OPERATION = "glass_refresh_operation_key";
 export const KEY_COOKIE_SESSION = "glass_cookie_session";
 export const KEY_USER = "glass_user";
 // Monotonic session generation. Bumped on every session end (clear) and
@@ -144,33 +142,6 @@ export function bumpSessionEpoch() {
   } catch {
     // ignore — callers still set React state
   }
-  return next;
-}
-
-function createRefreshOperationKey() {
-  const secureCrypto = globalThis.crypto;
-  if (typeof secureCrypto?.randomUUID === "function") return secureCrypto.randomUUID();
-  if (typeof secureCrypto?.getRandomValues !== "function") {
-    throw new Error("Secure random generation is unavailable");
-  }
-  const bytes = secureCrypto.getRandomValues(new Uint8Array(16));
-  bytes[6] = (bytes[6] & 0x0f) | 0x40;
-  bytes[8] = (bytes[8] & 0x3f) | 0x80;
-  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
-  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
-}
-
-export function getOrCreateRefreshOperationKey() {
-  const current = localStorage.getItem(KEY_REFRESH_OPERATION);
-  if (current) return current;
-  const next = createRefreshOperationKey();
-  localStorage.setItem(KEY_REFRESH_OPERATION, next);
-  return localStorage.getItem(KEY_REFRESH_OPERATION) ?? next;
-}
-
-export function rotateRefreshOperationKey() {
-  const next = createRefreshOperationKey();
-  localStorage.setItem(KEY_REFRESH_OPERATION, next);
   return next;
 }
 
@@ -257,7 +228,6 @@ export function persistSession(authData, cookieAuth = false) {
     writeSessionField("userId", authData.userId);
     writeSessionField("userEmail", authData.email);
     writeSessionField(KEY_COOKIE_SESSION, cookieAuth ? "1" : null);
-    rotateRefreshOperationKey();
     bumpSessionEpoch();
   } catch {
     // ignore — callers still set React state
@@ -275,7 +245,6 @@ export function applyRefreshedTokens(data, cookieAuth = false) {
       if (data.accessToken) localStorage.setItem(KEY_TOKEN, data.accessToken);
       if (data.refreshToken) localStorage.setItem(KEY_REFRESH_TOKEN, data.refreshToken);
     }
-    rotateRefreshOperationKey();
   } catch {
     // ignore
   }
