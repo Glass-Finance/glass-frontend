@@ -152,22 +152,15 @@ export default defineConfig({
   },
   server: {
     port: 3000,
-    // proxy: {
-    //   // Forwards /api requests server-side to the real backend. The
-    //   // browser itself never sees a cross-origin request (so its CORS
-    //   // preflight never fires) — but the backend was found to ALSO run
-    //   // its own server-side Origin check independent of standard CORS,
-    //   // rejecting anything not matching its allowlist. We rewrite the
-    //   // Origin header here to one of the backend's allowed values so
-    //   // that check passes too.
-    //   "/api": {
-    //     target: "https://api.glasspay.app",
-    //     changeOrigin: true,
-    //     secure: true,
-    //     headers: {
-    //       Origin: "https://api.glasspay.app",
-    //     },
-    //   },
-    // },
+    proxy: {
+      "/api/v1": {
+        target: process.env.VITE_DEV_API_PROXY_TARGET ?? "https://staging-api.glasspay.app",
+        changeOrigin: true,
+        secure: true,
+        headers: {
+          Origin: process.env.VITE_DEV_API_PROXY_ORIGIN ?? "https://staging-app.glasspay.app",
+        },
+      },
+    },
   },
 });

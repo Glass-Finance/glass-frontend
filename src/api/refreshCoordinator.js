@@ -61,7 +61,8 @@ export class RefreshFailedError extends Error {
   constructor(cause) {
     super("Coordinated refresh attempt failed");
     this.name = "RefreshFailedError";
-    this.code = "REFRESH_FAILED";
+    this.code = cause?.code ?? "REFRESH_FAILED";
+    this.status = cause?.status ?? cause?.response?.status ?? null;
     this.cause = cause;
   }
 }
@@ -90,6 +91,34 @@ function readLease() {
   } catch {
     return null;
   }
+}
+
+function getRefreshFailureDetails(error) {
+  if (!error || typeof error !== "object") {
+    return { status: null, errorCode: null };
+  }
+  const errorRecord = /** @type {Record<string, unknown>} */ (error);
+  const response =
+    errorRecord.response && typeof errorRecord.response === "object"
+      ? /** @type {Record<string, unknown>} */ (errorRecord.response)
+      : null;
+  const data =
+    response?.data && typeof response.data === "object"
+      ? /** @type {Record<string, unknown>} */ (response.data)
+      : null;
+  const status =
+    typeof errorRecord.status === "number"
+      ? errorRecord.status
+      : typeof response?.status === "number"
+        ? response.status
+        : null;
+  const errorCode =
+    typeof data?.message === "string"
+      ? data.message
+      : typeof data?.error === "string"
+        ? data.error
+        : null;
+  return { status, errorCode };
 }
 
 /** The currently observed lease, if any. Used to seed waiter expectations. */
@@ -223,7 +252,10 @@ export function waitForRefreshResult({
           // coordinateRefresh below) — it was simply never read here.
           settle(() => reject(new RefreshEpochChangedError()));
         } else {
-          settle(() => reject(new RefreshFailedError()));
+          settle(() => reject(new RefreshFailedError({
+            status: result.status,
+            code: result.errorCode,
+          })));
         }
         return;
       }
@@ -314,7 +346,13 @@ export async function coordinateRefresh({
         publishRefreshResult({ ok: true });
         return accessToken;
       } catch (err) {
-        publishRefreshResult({ ok: false, stale: err instanceof RefreshEpochChangedError });
+        const failure = getRefreshFailureDetails(err);
+        publishRefreshResult({
+          ok: false,
+          stale: err instanceof RefreshEpochChangedError,
+          status: failure.status,
+          errorCode: failure.errorCode,
+        });
         throw err;
       } finally {
         releaseRefreshLease();

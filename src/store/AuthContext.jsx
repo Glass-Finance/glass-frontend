@@ -3,10 +3,8 @@
  *
  * Single source of truth for auth state.
  *
- * Token keys (unified — one set, used everywhere):
- *   localStorage "accessToken"   ← matches authService.storeAuthSession + client.js interceptor
- *   localStorage "refreshToken"  ← used by client.js auto-refresh interceptor
- *   localStorage "glass_user"    ← serialised user object
+ * Session keys are owned by sessionStorage.js. Bearer mode persists its
+ * tokens; cookie mode persists only a marker and user snapshot.
  *
  * Flow:
  *   1. Mount  → restore session from localStorage
@@ -27,14 +25,21 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { login as apiLogin, logout as apiLogout, storeAuthSession } from "../services/authService";
 import { getMe, completeOnboarding as apiCompleteOnboarding } from "../api/members";
-import { setSessionRestoring } from "../api/client";
+import {
+  COOKIE_AUTH_ENABLED,
+  bootstrapCsrfToken,
+  setSessionRestoring,
+} from "../api/client";
 import { fetchCompleteMyCommunityList } from "../api/communityList";
 import {
   SESSION_KEYS,
   getAccessToken,
+  getSessionEpoch,
+  hasCookieSessionMarker,
   readStoredUser,
   writeStoredUser,
   clearSessionStorage,
+  KEY_EPOCH,
 } from "./sessionStorage";
 import { parseUserData } from "../utils/userData";
 import { safeImageUrl } from "../utils/safeImageUrl";
@@ -51,6 +56,7 @@ function hasAdminCommunity(communities) {
 
 // ─── Context ──────────────────────────────────────────────────────────────────
 const AuthContext = createContext(null);
+const COOKIE_SESSION_SENTINEL = "cookie-session";
 
 // Single-flight hydration fetch shared across StrictMode double-mounts and
 // concurrent refreshUser()/restore() callers. The network pair fires once;
@@ -161,6 +167,7 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [sessionStatus, setSessionStatus] = useState("invalid");
   // Whether the current token + role state has been verified against the
   // backend (login/setSession's buildUser check, or restore's refreshUser).
   // Guards treat an unverified session as unauthenticated — a token merely
@@ -181,6 +188,10 @@ export function AuthProvider({ children }) {
   // on token==null, so no imperative navigation is needed here.
   useEffect(() => {
     const onStorage = (e) => {
+      if (COOKIE_AUTH_ENABLED && e.key === KEY_EPOCH && e.newValue) {
+        window.location.reload();
+        return;
+      }
       if (e.key && !SESSION_KEYS.includes(e.key)) return;
       // localStorage.clear() fires with key==null — treat as session end
       // only when the access token is actually gone.
@@ -190,6 +201,7 @@ export function AuthProvider({ children }) {
       setToken(null);
       setUser(null);
       setSessionVerified(false);
+      setSessionStatus("invalid");
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
@@ -237,9 +249,10 @@ export function AuthProvider({ children }) {
       const user = await buildUser(authData);
 
       writeStoredUser(user);
-      setToken(authData.accessToken);
+      setToken(authData.accessToken ?? (COOKIE_AUTH_ENABLED ? COOKIE_SESSION_SENTINEL : null));
       setUser(user);
       setSessionVerified(true);
+      setSessionStatus("verified");
 
       if (typeof pendo !== "undefined") {
         pendo.identify({
@@ -268,13 +281,16 @@ export function AuthProvider({ children }) {
       setToken(null);
       setUser(null);
       setSessionVerified(false);
+      setSessionStatus("invalid");
       // Pendo's install snippet only pre-stubs initialize/identify/
       // updateOptions/pageLoad/track/trackAgent — clearSession isn't in
       // that list, so it's only real once the CDN script actually loads.
       // Blocked by an ad-blocker or a strict CSP (common in production),
       // it stays undefined and this throws, which previously skipped the
       // navigate() in handleLogout entirely.
-      if (typeof pendo?.clearSession === "function") pendo.clearSession();
+      if (typeof pendo !== "undefined" && typeof pendo.clearSession === "function") {
+        pendo.clearSession();
+      }
     }
   }, [queryClient]);
 
@@ -290,9 +306,10 @@ export function AuthProvider({ children }) {
       queryClient.clear(); // see login()'s comment
       const user = await buildUser(authData);
       writeStoredUser(user);
-      setToken(authData.accessToken);
+      setToken(authData.accessToken ?? (COOKIE_AUTH_ENABLED ? COOKIE_SESSION_SENTINEL : null));
       setUser(user);
       setSessionVerified(true);
+      setSessionStatus("verified");
 
       if (typeof pendo !== "undefined") {
         pendo.identify({
@@ -318,7 +335,7 @@ export function AuthProvider({ children }) {
   // Returns true when a session was stored, false when authData carries none.
   const storeSessionIfPresent = useCallback(
     async (authData) => {
-      if (!authData?.accessToken) return false;
+      if (!authData || (!authData.accessToken && !COOKIE_AUTH_ENABLED)) return false;
       await setSession(authData);
       return true;
     },
@@ -393,23 +410,27 @@ export function AuthProvider({ children }) {
   // round-trip instead of firing duplicates. The communities half is the
   // COMPLETE list -- see fetchCompleteMyCommunityList -- so admin standing is
   // derived from every community the user belongs to, not the first page.
-  const hydrateUserProfile = useCallback(async () => {
+  const hydrateUserProfile = useCallback(async ({ throwOnFailure = false } = {}) => {
+    const hydrationEpoch = getSessionEpoch();
     let meRes;
     let communities;
     try {
       // fetchCompleteMyCommunityList resolves to the community ARRAY, not an
       // axios response, so `communities` is already the complete list.
       [meRes, communities] = await fetchHydrationOnce();
-    } catch {
+    } catch (error) {
       // Do NOT fall back to stale state here — the caller (restore())
       // treats a false return as "unverifiable" and fails closed.
+      if (throwOnFailure) throw error;
       return false;
     }
+    if (getSessionEpoch() !== hydrationEpoch) return false;
     const profile = meRes.data?.data ?? meRes.data;
     if (!profile) return false;
     const ud = parseUserData(profile);
     setUser((prev) => {
-      if (!prev) return prev; // logged out while this was in flight
+      if (getSessionEpoch() !== hydrationEpoch) return prev;
+      const current = prev ?? {};
       // A missing server role is UNKNOWN, not "keep the previous one".
       //
       // `prev.role` comes from the `glass_user` snapshot in localStorage,
@@ -428,8 +449,10 @@ export function AuthProvider({ children }) {
       const role = profile.platformRole ?? "";
       const isPlatformAdmin = isPlatformAdminRole(role);
       const updated = {
-        ...prev,
-        email: profile.email ?? prev.email,
+        ...current,
+        id: profile.id ?? current.id,
+        email: profile.email ?? current.email,
+        emailVerified: profile.emailVerified ?? current.emailVerified,
         // The account's stable external reference (auth.users
         // .external_user_reference), exposed by GET /user/me as
         // `externalReference`. Read-only from our side: the backend generates it
@@ -439,14 +462,14 @@ export function AuthProvider({ children }) {
         // `?? prev.` so a re-hydration that fails to carry the field (older
         // backend, partial response) can't downgrade a token we already hold to
         // undefined — losing it would silently unbind the Crisp session.
-        externalReference: profile.externalReference ?? prev.externalReference,
+        externalReference: profile.externalReference ?? current.externalReference,
         role,
         firstName: ud.firstName,
         lastName: ud.lastName,
         // Same rationale as externalReference: a re-hydration that omits the
         // field (older backend, partial response) must not downgrade a status
         // we already hold. Staff/admin never carry it and stay undefined.
-        onboardingStatus: ud.onboardingStatus ?? prev.onboardingStatus,
+        onboardingStatus: ud.onboardingStatus ?? current.onboardingStatus,
         phoneNumber: profile.phoneNumber ?? ud.phone,
         profileImage: normalizeProfileImage(ud.profileImage),
         isPlatformAdmin,
@@ -523,26 +546,29 @@ export function AuthProvider({ children }) {
     }
   }, [updateUser, refreshUser]);
 
-  // Restore session on mount. Until hydrateUserProfile() confirms the cached
-  // token + roles against the backend, nothing renders as authenticated:
+  // Restore session on mount. Until hydrateUserProfile() confirms the
+  // session + roles against the backend, nothing renders as authenticated:
   // the cached glass_user is client-writable, so routing on it before
-  // verification would honor stale or tampered admin standing. A failed
-  // hydration fails closed — cached tokens/roles are dropped rather than
-  // preserved, so guards redirect to sign-in instead of rendering on them.
+  // verification would honor stale or tampered admin standing. A definitive
+  // invalid session is cleared; a transient cookie-mode failure stays
+  // unverifiable and cannot authorize protected UI.
   // Single-flight + StrictMode-safe: concurrent mounts share the same
   // hydration fetch (fetchHydrationOnce), and the restoring flag lives in
   // client.js (setSessionRestoring) instead of a window global.
   useEffect(() => {
     let cancelled = false;
     async function restore() {
+      const restoreEpoch = getSessionEpoch();
       const storedToken = getAccessToken();
-      if (!storedToken) {
+      const hasCookieSession = COOKIE_AUTH_ENABLED && hasCookieSessionMarker();
+      if (!storedToken && !hasCookieSession) {
+        setSessionStatus("invalid");
         setLoading(false);
         return;
       }
       isRestoringRef.current = true;
       setSessionRestoring(true);
-      setToken(storedToken);
+      setToken(storedToken ?? COOKIE_SESSION_SENTINEL);
       // Rehydrate through the same normalization as the network path, so a
       // persisted URL can never become active user state unsanitized.
       //
@@ -566,17 +592,34 @@ export function AuthProvider({ children }) {
       if (needsRewrite) writeStoredUser(restoredUser);
       setUser(restoredUser);
       try {
-        const verified = await hydrateUserProfile();
-        if (cancelled) return;
+        if (COOKIE_AUTH_ENABLED) await bootstrapCsrfToken();
+        if (cancelled || getSessionEpoch() !== restoreEpoch) return;
+        const verified = await hydrateUserProfile({ throwOnFailure: true });
+        if (cancelled || getSessionEpoch() !== restoreEpoch) return;
         if (verified) {
           setSessionVerified(true);
+          setSessionStatus("verified");
         } else {
           clearSession();
           queryClient.clear();
           setToken(null);
           setUser(null);
           setSessionVerified(false);
+          setSessionStatus("invalid");
         }
+      } catch (error) {
+        if (cancelled || getSessionEpoch() !== restoreEpoch) return;
+        if (COOKIE_AUTH_ENABLED && error?.response?.status !== 401) {
+          setSessionVerified(false);
+          setSessionStatus("unverifiable");
+          return;
+        }
+        clearSession();
+        queryClient.clear();
+        setToken(null);
+        setUser(null);
+        setSessionVerified(false);
+        setSessionStatus("invalid");
       } finally {
         if (!cancelled) {
           setSessionRestoring(false);
@@ -629,7 +672,8 @@ export function AuthProvider({ children }) {
       token,
       loading,
       sessionVerified,
-      isAuthenticated: !!token,
+      isAuthenticated: !!token && sessionVerified,
+      sessionStatus,
       isPlatformAdmin,
       isAdmin,
       isMember,
@@ -649,6 +693,7 @@ export function AuthProvider({ children }) {
       token,
       loading,
       sessionVerified,
+      sessionStatus,
       isPlatformAdmin,
       isAdmin,
       isMember,

@@ -6,11 +6,27 @@ Authentication is coordinated by `AuthContext` and `src/services/authService.js`
 
 **Sign-in product rule (current):** the sign-in UI accepts an **email or phone number** in a single identifier field (password and OTP tabs); `"@"` selects email, anything else is phone-validated. Backend login APIs accept both shapes (`{ email }` XOR `{ phoneNumber }`). Phone is optional at registration and is **added later** in Settings with first-time copy **“Add…”**, not “Verify…” — see [`account-verification.md`](account-verification.md).
 
-Successful sessions store `accessToken`, `refreshToken`, basic user identifiers, and the serialized user snapshot in browser `localStorage`, plus a monotonic session epoch (`glass_session_epoch`). The Axios request interceptor sends the access token as a Bearer token. A `401` response triggers a refresh-token request that is single-flight in-tab (shared promise) and lease-elected cross-tab (one owner per cycle, losers wait for the published result). The lease is an election, not a lock: `localStorage.setItem` and `localStorage.getItem` are not atomic across tabs, so a narrow double-election window remains and two tabs can briefly present the same rotating token. The backend's rotation-reuse protection is what makes that safe — it revokes the whole token family — so the observable effect is a sign-out, never a privilege gain. Refreshes verify the session epoch before applying tokens, so a logout that wins the race is never undone. Failed refresh clears the local session and redirects to the appropriate sign-in route.
+By default, successful sessions store `accessToken`, `refreshToken`, basic user identifiers, and the serialized user snapshot in browser `localStorage`, plus a monotonic session epoch (`glass_session_epoch`). The Axios request interceptor sends the access token as a Bearer token. A `401` response triggers a refresh-token request that is single-flight in-tab and lease-elected cross-tab.
+
+Cookie authentication is implemented behind `VITE_COOKIE_AUTH=true` and remains disabled by default. In that mode, the client uses the same-origin `/api/v1` proxy, asks session-issuing auth requests for `cookieAuth: true`, sends credentials without a Bearer header, and relies on backend-managed HttpOnly access/refresh cookies. JavaScript stores a cookie-session marker and user snapshot, not the authentication tokens. Axios reads the accessible `XSRF-TOKEN` cookie and sends `X-XSRF-TOKEN`; if refresh reports a recognized CSRF failure, the client bootstraps a new token from `/auth/csrf` and retries once with the same refresh idempotency key.
+
+Refresh coordination still uses a localStorage lease, which is an election rather than a lock: storage writes are not atomic across tabs. Each persisted session has a secure refresh-operation key reused across retries and tabs, and the backend serializes rotation and supports a 60-second same-key recovery window. A narrow first-use key/lease race remains for old sessions without an operation key; enabling cookie mode also requires existing bearer sessions to sign in again. Refreshes verify the session epoch before applying results, so a logout that wins the race is never undone. A transient or unverifiable cookie refresh preserves the local marker; a definitive refresh 401 clears the session. `beginAuthGrace` only suppresses redirect/clear behavior briefly; it does not establish that a session is valid.
 
 A newly persisted session never inherits a token from a previous one: `persistSession()` treats an absent token in an auth response as a real absence and clears it, rather than leaving the previous account's token in place. Every session-bearing auth response carries both tokens, so an absent one means the backend did not issue it.
 
 The context restores a session on startup, clears React Query caches on login/logout, and listens for access-token removal in another browser tab. Short-lived invite, redirect, and verification state uses `sessionStorage` where the relevant flow requires it.
+
+## Cookie-auth rollout gate
+
+Do not enable `VITE_COOKIE_AUTH` in production until staging has verified all of the following:
+
+- The frontend-origin `/api/v1` proxy reaches the intended backend for production, staging and preview deployments, and preserves the expected `Origin`, client IP and forwarded-IP behavior used by authentication rate limits.
+- HTTPS `Secure` cookies are accepted at the app origin; the access cookie, refresh-cookie path, and readable CSRF cookie work across reloads.
+- Registration/login/MFA, CSRF bootstrap and recovery, protected writes, bounded refresh retries, logout, and cross-tab session changes all behave as expected.
+- Refresh replay with the same idempotency key recovers safely; a genuinely different-key reuse still revokes the family.
+- Realtime tickets and active streams close on logout, including streams connected to another backend instance.
+
+The Vercel and Vite rewrites are configuration groundwork, not evidence that these deployment properties have been validated. Keep the flag off until the staging acceptance checks pass. The cookie-mode marker is not authentication proof: startup always verifies the session through the backend. A request to `/realtime/ticket` also requires a family-bound access token; a pre-migration token may need refresh or a new sign-in first.
 
 ## Verified backend contracts (Sprint 3 full-stack audit)
 
@@ -61,6 +77,6 @@ Because the code is requested by the frontend on the email step, a refused send 
 
 A `429` is also the one 4xx that `src/utils/monitoring.js` reports to Sentry: it is a statement about our capacity, not about what the person typed, and a silently rate-limited signup is otherwise invisible in production.
 
-## Proposed/future direction
+## Remaining security considerations
 
-Consider moving refresh-token handling to an `HttpOnly`, `Secure`, `SameSite` cookie managed by the backend, keeping access tokens out of persistent browser storage where feasible. This requires coordinated backend and deployment changes and must be threat-modeled before implementation. Do not change storage as part of documentation-only foundation work.
+Cookie authentication reduces persistent-token exposure but does not protect against active same-origin script execution. Keep CSRF validation enabled for cookie-authenticated writes, continue to treat backend authorization as authoritative, and do not treat cached user state or auth-grace windows as proof of authentication.

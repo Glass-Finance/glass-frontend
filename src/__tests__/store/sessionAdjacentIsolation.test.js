@@ -29,7 +29,7 @@ describe("F6 — session-adjacent localStorage isolation", () => {
     localStorage.clear();
   });
 
-  it("keeps SESSION_KEYS as exactly the seven canonical session keys", () => {
+  it("keeps SESSION_KEYS as exactly the nine canonical session keys", () => {
     // The adjacent list must NOT be folded into this one: SESSION_KEYS is
     // what AuthContext's cross-tab storage handler treats as "the session
     // ended", and SESSION_KEYS is what the epoch/clear contract is built on.
@@ -41,8 +41,10 @@ describe("F6 — session-adjacent localStorage isolation", () => {
       "userEmail",
       "glass_community",
       "glass_member_community",
+      "glass_refresh_operation_key",
+      "glass_cookie_session",
     ]);
-    expect(SESSION_KEYS).toHaveLength(7);
+    expect(SESSION_KEYS).toHaveLength(9);
   });
 
   it("declares exactly the three F6 keys as session-adjacent", () => {
