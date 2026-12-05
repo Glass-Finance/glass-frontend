@@ -87,10 +87,14 @@ describe("client.js auth-refresh interceptor", () => {
 
     expect(res.data).toEqual({ data: { id: "user-1" } });
     expect(mockAxiosPost).toHaveBeenCalledTimes(1);
-    expect(mockAxiosPost).toHaveBeenCalledWith(expect.stringContaining("/auth/token/refresh"), {
-      refreshToken: "real-refresh-token",
-      deviceInfo: expect.any(String),
-    });
+    expect(mockAxiosPost).toHaveBeenCalledWith(
+      expect.stringContaining("/auth/token/refresh"),
+      {
+        refreshToken: "real-refresh-token",
+        deviceInfo: expect.any(String),
+      },
+      expect.objectContaining({ withCredentials: false }),
+    );
     expect(localStorage.getItem("accessToken")).toBe("fresh-token");
     expect(localStorage.getItem("refreshToken")).toBe("fresh-refresh");
   });

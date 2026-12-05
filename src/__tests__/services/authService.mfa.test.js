@@ -28,6 +28,7 @@ import {
 // regenerate call that legitimately should refresh.
 
 vi.mock("../../api/client", () => ({
+  COOKIE_AUTH_ENABLED: false,
   default: { get: vi.fn(), post: vi.fn() },
 }));
 

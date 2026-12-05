@@ -12,13 +12,19 @@ import {
   REQUEST_TIMEOUT_MS,
 } from "./refreshCoordinator";
 
-// VITE_API_BASE_URL is the bare origin (e.g. https://api.glasspay.app) —
-// /api/v1 must always be appended, with or without the env var set.
-const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "";
+export const COOKIE_AUTH_ENABLED = import.meta.env.VITE_COOKIE_AUTH === "true";
+
+// Cookie auth requires a same-origin app proxy so HttpOnly cookies and the
+// readable CSRF cookie belong to the app origin.
+const BASE_URL = COOKIE_AUTH_ENABLED ? "" : import.meta.env.VITE_API_BASE_URL ?? "";
 
 const client = axios.create({
   baseURL: `${BASE_URL}/api/v1`,
   headers: { "Content-Type": "application/json" },
+  withCredentials: COOKIE_AUTH_ENABLED,
+  withXSRFToken: COOKIE_AUTH_ENABLED,
+  xsrfCookieName: "XSRF-TOKEN",
+  xsrfHeaderName: "X-XSRF-TOKEN",
   // Shared with refreshCoordinator.js: the lease TTL and waiter bounds are
   // derived from this value, so a timeout change propagates automatically.
   timeout: REQUEST_TIMEOUT_MS,
@@ -120,9 +126,20 @@ function retryDelayMs(attempt) {
   return Math.random() * ceiling;
 }
 
+function getErrorStatus(error) {
+  if (!error || typeof error !== "object") return null;
+  const errorRecord = /** @type {Record<string, unknown>} */ (error);
+  if (typeof errorRecord.status === "number") return errorRecord.status;
+  const response =
+    errorRecord.response && typeof errorRecord.response === "object"
+      ? /** @type {Record<string, unknown>} */ (errorRecord.response)
+      : null;
+  return typeof response?.status === "number" ? response.status : null;
+}
+
 // ── Attach JWT to every request ───────────────────────────────────────────────
 client.interceptors.request.use((config) => {
-  const token = getAccessToken();
+  const token = COOKIE_AUTH_ENABLED ? null : getAccessToken();
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
@@ -131,10 +148,10 @@ client.interceptors.request.use((config) => {
 // One shared promise per refresh cycle per tab (see refreshCoordinator.js
 // for the cross-tab election that sits in front of it): the first 401 to
 // arrive creates it, concurrent 401s await the same promise instead of
-// firing their own refresh calls. The promise is cleared in `finally` so
-// the next expiry cycle starts fresh. Backend contract is unchanged:
-// POST /api/v1/auth/token/refresh — body: { refreshToken, deviceInfo }.
-/** @type {Promise<string> | null} */
+// firing their own refresh calls. Cookie mode sends an empty body and uses
+// the refresh cookie; bearer mode sends { refreshToken, deviceInfo }. The
+// promise is cleared in `finally` so the next expiry cycle starts fresh.
+/** @type {Promise<string | null> | null} */
 let refreshPromise = null;
 /**
  * The session generation `refreshPromise` was created for. A memoised cycle
@@ -144,26 +161,24 @@ let refreshPromise = null;
 let refreshPromiseEpoch = null;
 
 function doRefresh(refreshToken, epoch) {
-  // Raw axios (not `client`) so the refresh call itself never re-enters
-  // this interceptor.
-  return axios
-    .post(`${client.defaults.baseURL}/auth/token/refresh`, {
-      refreshToken,
-      deviceInfo: navigator.userAgent,
-    })
-    .then((res) => {
-      // Some backend versions return { data: { accessToken } } (standard
-      // envelope) and others return { accessToken } directly. Handle both.
-      const data = res.data?.data ?? res.data;
-      if (!data?.accessToken) throw new Error("No access token in refresh response");
-      // Generation guard (Finding 2): the session may have ended (logout,
-      // external clear) while this request was in flight. Never write
-      // tokens from a stale generation back into storage — that would
-      // resurrect a logged-out session.
-      if (getSessionEpoch() !== epoch) throw new RefreshEpochChangedError();
-      applyRefreshedTokens(data);
-      return data.accessToken;
-    });
+  const payload = COOKIE_AUTH_ENABLED
+    ? {}
+    : { refreshToken, deviceInfo: navigator.userAgent };
+  const config = {
+    timeout: REQUEST_TIMEOUT_MS,
+    withCredentials: COOKIE_AUTH_ENABLED,
+    withXSRFToken: COOKIE_AUTH_ENABLED,
+  };
+
+  return axios.post(`${client.defaults.baseURL}/auth/token/refresh`, payload, config).then((res) => {
+    const data = res.data?.data ?? res.data;
+    if (!data || (!COOKIE_AUTH_ENABLED && !data.accessToken)) {
+      throw new Error("Refresh response did not contain a valid session");
+    }
+    if (getSessionEpoch() !== epoch) throw new RefreshEpochChangedError();
+    applyRefreshedTokens(data, COOKIE_AUTH_ENABLED);
+    return COOKIE_AUTH_ENABLED ? null : data.accessToken;
+  });
 }
 
 function getRefreshPromise(refreshToken, epoch) {
@@ -321,6 +336,7 @@ export const PRE_AUTH_PATHS = [
   "/auth/email/request-otp",
   "/auth/email/verify-otp",
 ];
+const NO_REFRESH_PATHS = ["/auth/logout"];
 
 // ── Global response handler ───────────────────────────────────────────────────
 client.interceptors.response.use(
@@ -328,16 +344,22 @@ client.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
     const isPreAuthRequest = PRE_AUTH_PATHS.some((p) => originalRequest?.url?.includes(p));
+    const isNoRefreshRequest = NO_REFRESH_PATHS.some((p) => originalRequest?.url?.includes(p));
 
     // Only attempt refresh on 401, and only once per request
-    if (error.response?.status === 401 && !originalRequest._retry && !isPreAuthRequest) {
+    if (
+      error.response?.status === 401 &&
+      !originalRequest._retry &&
+      !isPreAuthRequest &&
+      !isNoRefreshRequest
+    ) {
       const refreshToken = getRefreshToken();
 
       // No refresh token available — nothing to do but log out. Requests
       // that opt out via _skipAuthRedirect (the payment callback page, which
       // must show its own "session expired" state instead of losing the
       // payment context to a hard navigation) just get the error back.
-      if (!refreshToken) {
+      if (!refreshToken && !COOKIE_AUTH_ENABLED) {
         if (!originalRequest._skipAuthRedirect) clearSessionAndRedirect();
         return Promise.reject(error);
       }
@@ -354,7 +376,8 @@ client.interceptors.response.use(
       const epoch = getSessionEpoch();
       try {
         const newToken = await getRefreshPromise(refreshToken, epoch);
-        originalRequest.headers.Authorization = `Bearer ${newToken}`;
+        if (newToken) originalRequest.headers.Authorization = `Bearer ${newToken}`;
+        else if (COOKIE_AUTH_ENABLED) delete originalRequest.headers.Authorization;
         return client(originalRequest);
       } catch (refreshError) {
         if (getSessionEpoch() !== epoch) return Promise.reject(error);
@@ -367,7 +390,8 @@ client.interceptors.response.use(
         // leave the live session untouched; the lease unwinds and the next
         // attempt refreshes normally.
         if (refreshError instanceof RefreshEpochChangedError) return Promise.reject(error);
-        if (!originalRequest._skipAuthRedirect) clearSessionAndRedirect();
+        const refreshStatus = getErrorStatus(refreshError);
+        if (refreshStatus === 401 && !originalRequest._skipAuthRedirect) clearSessionAndRedirect();
         return Promise.reject(refreshError);
       }
     }

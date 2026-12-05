@@ -1,16 +1,20 @@
 // src/services/authService.js
 // Thin wrappers around the Authentication API endpoints.
 
-import client from "../api/client";
+import client, { COOKIE_AUTH_ENABLED } from "../api/client";
 import { getRefreshToken, persistSession } from "../store/sessionStorage";
 import { identifierPayload, buildPasswordResetPayload } from "./authPayloads";
+
+function authPayload(payload) {
+  return COOKIE_AUTH_ENABLED ? { ...payload, cookieAuth: true } : payload;
+}
 
 /**
  * Register a new account.
  * @returns {Promise<{accessToken, refreshToken, userId, email, emailVerified, ...}>}
  */
 export async function register(payload) {
-  const { data } = await client.post("/auth/register", payload);
+  const { data } = await client.post("/auth/register", authPayload(payload));
   return data.data;
 }
 
@@ -75,7 +79,7 @@ export async function verifyPhoneOtp({ phoneNumber, phoneRegion, otp }) {
  * @param {string} token - the OTP/verification code
  */
 export async function verifyEmail({ email, token }) {
-  const { data } = await client.post("/auth/verify", { email, token });
+  const { data } = await client.post("/auth/verify", authPayload({ email, token }));
   return data.data;
 }
 
@@ -96,11 +100,11 @@ export async function resendVerification({ email }) {
  * with a national-format number).
  */
 export async function login({ email, phoneNumber, phoneRegion, password }) {
-  const { data } = await client.post("/auth/login", {
+  const { data } = await client.post("/auth/login", authPayload({
     ...identifierPayload({ email, phoneNumber, phoneRegion }),
     password,
     deviceInfo: navigator.userAgent,
-  });
+  }));
   return data.data;
 }
 
@@ -124,11 +128,11 @@ export async function requestLoginOtp({ email, phoneNumber, phoneRegion }) {
  * Exchange a passwordless login OTP for a session (or an MFA challenge).
  */
 export async function verifyLoginOtp({ email, phoneNumber, phoneRegion, token }) {
-  const { data } = await client.post("/auth/otp/verify", {
+  const { data } = await client.post("/auth/otp/verify", authPayload({
     ...identifierPayload({ email, phoneNumber, phoneRegion }),
     token,
     deviceInfo: navigator.userAgent,
-  });
+  }));
   return data.data;
 }
 
@@ -137,8 +141,7 @@ export async function verifyLoginOtp({ email, phoneNumber, phoneRegion, token })
  */
 export async function logout() {
   const refreshToken = getRefreshToken();
-  if (!refreshToken) return;
-  const { data } = await client.post("/auth/logout", { refreshToken });
+  const { data } = await client.post("/auth/logout", refreshToken ? { refreshToken } : {});
   return data;
 }
 
@@ -187,7 +190,7 @@ export async function resetPassword({
  * Google OAuth login/signup.
  */
 export async function googleAuth({ clientToken }) {
-  const { data } = await client.post("/auth/google", { clientToken });
+  const { data } = await client.post("/auth/google", authPayload({ clientToken }));
   return data.data;
 }
 
@@ -195,11 +198,11 @@ export async function googleAuth({ clientToken }) {
  * Complete MFA login with a TOTP code.
  */
 export async function verifyMfaLogin({ challengeToken, code }) {
-  const { data } = await client.post("/auth/mfa/totp/verify-login", {
+  const { data } = await client.post("/auth/mfa/totp/verify-login", authPayload({
     challengeToken,
     code,
     deviceInfo: navigator.userAgent,
-  });
+  }));
   return data.data;
 }
 
@@ -218,11 +221,11 @@ export async function verifyMfaLogin({ challengeToken, code }) {
  * "wrong code", never "session expired" — see PRE_AUTH_PATHS in api/client.js.
  */
 export async function verifyMfaRecoveryCodeLogin({ challengeToken, recoveryCode }) {
-  const { data } = await client.post("/auth/mfa/recovery-code/verify-login", {
+  const { data } = await client.post("/auth/mfa/recovery-code/verify-login", authPayload({
     challengeToken,
     recoveryCode,
     deviceInfo: navigator.userAgent,
-  });
+  }));
   return data.data;
 }
 
@@ -298,5 +301,5 @@ export function isEmailAlreadyRegisteredError(err) {
  * backwards-compatible wrapper so existing imports keep working.
  */
 export function storeAuthSession(authData) {
-  persistSession(authData);
+  persistSession(authData, COOKIE_AUTH_ENABLED);
 }
