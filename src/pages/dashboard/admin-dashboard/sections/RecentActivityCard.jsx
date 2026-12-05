@@ -5,7 +5,7 @@ import { timeAgo } from "../helpers";
 
 export default function RecentActivityCard({ isLoading, items, error = null }) {
   return (
-    <div className="bg-surface-container rounded-g-2 md:rounded-xl border border-surface-container-border p-3 md:p-4">
+    <div className="bg-surface-container rounded-sm border border-surface-container-border p-3 md:p-4">
       <span className="text-sm font-medium text-black block mb-4">Recent Activity</span>
 
       {isLoading ? (

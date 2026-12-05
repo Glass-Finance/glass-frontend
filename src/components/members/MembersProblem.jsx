@@ -1,25 +1,29 @@
 /**
  * Member "Problem" section — one phone, three beats.
  *
- * The Figma shows a single phone on the purple story card, so this replaces
- * the three stacked panels with one persistent phone whose screen changes:
+ * ONE persistent phone whose screen changes. The story is told in this order,
+ * and every message is sent at the moment the story needs it, never before:
  *
- *   1. Chat: the thread scrolls up and down hunting for the dues details,
- *      then the search field goes from empty → "Account Details" (two Figma
- *      exports, cross-faded) and only THEN "No Result Found" appears.
- *   2. Bank app: home → recipient → amount → review → success. Leaving the
- *      chat to pay means re-typing everything.
- *   3. Chat again: scrolling the thread for proof of an earlier payment.
+ *   BEAT 1 · Dues details get buried (chat)
+ *     "Today" pill → Admin reminder → "Can someone resend the account number"
+ *     → Admin's bank details (cut off by the compose bar, exactly the first
+ *     Figma frame). Then the hunt: search field empty → "Account Details"
+ *     → "No Result Found" + callout. Search closes, "Okay, thanks." is sent.
  *
- * Everything on the phone screen is a layer exported from Figma
- * (src/assets/problem). phone-frame.png is the Figma phone with its screen cut
- * out, laid on top, so the real bezel and corners frame whatever is playing.
+ *   BEAT 2 · Leave the chat to pay (bank app)
+ *     home → recipient (callout) → amount → review → success.
  *
- * The timeline is imperative on purpose (scroll the thread, swap bars, step
- * through screens). It drives the DOM through `data-role` hooks scoped to this
- * component's root. Respects prefers-reduced-motion by showing the first state
- * only.
+ *   BEAT 3 · Proof of payment (chat → gallery → chat)
+ *     Back in the chat: your ₦4,000 receipt, "Confirmed 👍", then Admin asks
+ *     Tunde about his levy. The thread is scrolled hunting for his receipt,
+ *     the gallery opens (callout), and only THEN Tunde's receipt and the
+ *     admin's "I've seen your payment" arrive.
  *
+ * Messages are exported one-by-one from Figma and pop in individually
+ * (Web Animations API, so no Tailwind keyframe is required). Reorder or retime
+ * everything in MSG and the SCENES below.
+ *
+ * Respects prefers-reduced-motion by showing the first screenful only.
  * Styling is Tailwind-only.
  */
 
@@ -32,7 +36,6 @@ import chatHeader from "../../assets/problem/chat-header.svg";
 import chatToday from "../../assets/problem/chat-today-pill.svg";
 import composeBar from "../../assets/problem/bottom-bar.svg";
 import iconSignal from "../../assets/problem/icon-signal.svg";
-import memberThread from "../../assets/problem/member-thread.svg";
 import searchBar from "../../assets/problem/search-bar.svg";
 import bankHome from "../../assets/problem/bank-home.svg";
 import bankRecipient from "../../assets/problem/bank-recipient.svg";
@@ -41,15 +44,42 @@ import bankReview from "../../assets/problem/bank-review.svg";
 import bankSuccess from "../../assets/problem/bank-success.svg";
 import galleryScreen from "../../assets/problem/member-gallery.svg";
 import searchFieldEmpty from "../../assets/problem/search-field-empty.svg";
-/* NEW — the Figma search field with "Account Details" already in it
-   (Frame_2121456065.svg, 189×29). Save it as search-field-filled.svg. */
 import searchFieldFilled from "../../assets/problem/search-field-filled.svg";
+
+import msg1 from "../../assets/problem/member-msg-1.svg";
+import msg2 from "../../assets/problem/member-msg-2.svg";
+import msg3 from "../../assets/problem/member-msg-3.svg";
+import msg4 from "../../assets/problem/member-msg-4.svg";
+import msg5 from "../../assets/problem/member-msg-5.svg";
+import msg6 from "../../assets/problem/member-msg-6.svg";
+import msg7 from "../../assets/problem/member-msg-7.svg";
+import msg8 from "../../assets/problem/member-msg-8.svg";
+import msg9 from "../../assets/problem/member-msg-9.svg";
 
 const HEADLINE = "Paying Dues Shouldn’t Be A Hassle";
 const LEDE =
   "From searching group chats for payment details to switching apps and keeping receipts, a simple payment becomes unnecessarily complicated.";
 
-/* The bank app, one screen per step of a transfer. */
+/* ── Every chat message, named by what it SAYS ────────────────────────────
+   w/h  – the export's size (px)
+   ml   – left margin inside the 252px screen
+   mt   – space above it (gap to the previous message)
+   hold – pause (ms) after it lands, before the next beat
+   Which scene sends which message is decided in SCENES, not here. */
+const PILL = { src: chatToday, w: 102, h: 24, ml: 75, mt: 0 };
+
+const MSG = {
+  reminder: { src: msg1, w: 234, h: 188, ml: 6, mt: 8, hold: 1700 }, // Admin: dues reminder
+  resend: { src: msg2, w: 192, h: 62, ml: 40, mt: 9, hold: 1500 }, // You: resend the account number
+  details: { src: msg3, w: 234, h: 158, ml: 10, mt: 11, hold: 2200 }, // Admin: bank details (cut off)
+  thanks: { src: msg4, w: 192, h: 47, ml: 38, mt: 9, hold: 1000 }, // You: "Okay, thanks."
+  myReceipt: { src: msg5, w: 200, h: 209, ml: 38, mt: 11, hold: 1500 }, // You: ₦4,000 receipt
+  confirmed: { src: msg6, w: 234, h: 53, ml: 10, mt: 11, hold: 1200 }, // Admin: "Confirmed 👍"
+  askTunde: { src: msg7, w: 234, h: 83, ml: 8, mt: 9, hold: 1500 }, // Admin: "Tunde, have you paid your levy?"
+  tundeReceipt: { src: msg8, w: 210, h: 249, ml: 14, mt: 9, hold: 1700 }, // Tunde: receipt, "paid last week"
+  seen: { src: msg9, w: 208, h: 68, ml: 22, mt: 9, hold: 1800 }, // Admin: "I've seen your payment"
+};
+
 const BANK_STEPS = [
   { src: bankHome, alt: "Bank app home with recent transactions" },
   { src: bankRecipient, alt: "Choose recipient: bank, account number and account name" },
@@ -58,27 +88,20 @@ const BANK_STEPS = [
   { src: bankSuccess, alt: "Transfer successful" },
 ];
 
-/* The callout beside the phone changes with each beat. */
 const NOTES = {
   search: "Dues details get buried. Search finds nothing.",
   bank: "Leave the chat. Open your bank. Type it all again.",
   proof: "Paid last week. Where is the receipt?",
 };
 
-/* Phone: the Figma frame (273×564) on top, with the 252×541 screen
-   underneath at the frame's cut-out (x 10, y 12). */
 const PHONE =
   "relative h-[564px] w-[273px] flex-none drop-shadow-[0_28px_40px_#00000055] translate-y-6 opacity-0 transition-[opacity,transform] duration-700 [&.ready]:translate-y-0 [&.ready]:opacity-100";
 const SCREEN =
   "absolute top-[12px] left-[10px] h-[541px] w-[252px] overflow-hidden rounded-[38px] bg-[#f9f9fb]";
 const FRAME = "pointer-events-none absolute inset-0 z-30 block size-full select-none";
-/* The Figma phone exports are full 273×564 artboards with their own bezel.
-   Offset by the screen cut-out (x 10, y 12) and let SCREEN's overflow-hidden
-   crop away the bezel — the real frame image sits on top. */
 const ARTBOARD =
   "pointer-events-none absolute -top-[12px] -left-[10px] block h-[564px] w-[273px] max-w-none select-none";
 
-/* Callout: wipes in beside the phone on desktop, under it on phones. */
 const NOTE_WRAP =
   "absolute top-[120px] left-full flex items-center [clip-path:inset(0_100%_0_0)] transition-[clip-path] duration-700 [&.show]:[clip-path:inset(0)] max-[760px]:static max-[760px]:mt-3 max-[760px]:flex-col max-[760px]:items-center";
 const NOTE_LINE =
@@ -114,7 +137,6 @@ export default function MembersProblem() {
     const root = rootRef.current;
     if (!root) return undefined;
 
-    /* Every lookup is scoped to this section. */
     const $ = (role) => root.querySelector(`[data-role="${role}"]`);
     const $$ = (role) => [...root.querySelectorAll(`[data-role="${role}"]`)];
 
@@ -124,57 +146,106 @@ export default function MembersProblem() {
     const flag = (role, on) => $(role)?.classList.toggle("on", on);
     const setStep = (k) => $$("bankStep").forEach((el, i) => el.classList.toggle("on", i === k));
 
-    /* Put the search UI back to "closed": no field, no filled text, no result. */
+    /** Add one message to the thread; it pops in on its own. */
+    const pushMsg = ({ src, w, h, ml, mt }, animate = true) => {
+      const img = document.createElement("img");
+      img.src = src;
+      img.alt = "";
+      img.width = w;
+      img.height = h;
+      img.draggable = false;
+      img.className = "block max-w-none flex-none";
+      Object.assign(img.style, {
+        width: `${w}px`,
+        height: `${h}px`,
+        marginLeft: `${ml}px`,
+        marginTop: `${mt}px`,
+        transformOrigin: ml > 30 ? "right bottom" : "left bottom",
+      });
+      $("thread").appendChild(img);
+      if (animate && img.animate) {
+        img.animate(
+          [
+            { opacity: 0, transform: "translateY(14px) scale(0.94)" },
+            { opacity: 1, transform: "none" },
+          ],
+          { duration: 380, easing: "cubic-bezier(0.2,0.9,0.3,1.1)", fill: "backwards" },
+        );
+      }
+    };
+
     const resetSearch = () => {
       flag("searchBar", false); // "No Result Found" off first, always
       flag("searchFilled", false);
       flag("searchField", false);
     };
 
-    /* Scroll the chat thread to `y` px over `ms` (0 = jump). */
     const scrollTo = (y, ms) => {
       const track = $("track");
       track.style.transition = ms ? `transform ${ms}ms cubic-bezier(0.45,0,0.2,1)` : "none";
       track.style.transform = `translateY(${-y}px)`;
     };
     const maxScroll = () => Math.max(0, $("track").offsetHeight - $("view").clientHeight);
+    /** A new message landed: push the chat up so it stays in view. */
+    const follow = () => scrollTo(maxScroll() + 10, 450);
 
-    /* Hide the callout, swap its text once the wipe has finished, show it. */
+    /** Send a message, optionally pushing the chat up, then let it breathe. */
+    const send = async (z, m, { scroll = true } = {}) => {
+      pushMsg(m);
+      if (scroll) follow();
+      await z(m.hold);
+    };
+
     const say = async (z, text) => {
       $("note").classList.remove("show");
       await z(450);
       $("noteText").textContent = text;
       $("note").classList.add("show");
     };
+    const hush = async (z) => {
+      $("note").classList.remove("show");
+      await z(450);
+    };
 
     const SCENES = [
-      /* 1 · Hunting through the chat, then a search that finds nothing. */
-      async function chat(z) {
+      /* BEAT 1 · The first screenful, then a search that finds nothing. */
+      async function buried(z) {
         flag("bankScreen", false);
         flag("galleryScreen", false);
         resetSearch();
         $("note").classList.remove("show");
+        $("thread").innerHTML = ""; // start the conversation over each loop
         scrollTo(0, 0);
+        await z(1000);
 
-        await z(1300);
-        scrollTo(maxScroll() * 0.5, 1900);
-        await z(2200);
-        scrollTo(0, 1500);
-        await z(1800);
+        pushMsg(PILL);
+        await z(700);
+        // Exactly the first Figma frame: these three stay put (no scrolling),
+        // the third is cut off by the compose bar.
+        await send(z, MSG.reminder, { scroll: false });
+        await send(z, MSG.resend, { scroll: false });
+        await send(z, MSG.details, { scroll: false });
 
-        flag("searchField", true); // 1. empty search bar appears
+        // The hunt for the details: empty field → "Account Details" → no result.
+        flag("searchField", true);
         await z(1200);
-        flag("searchFilled", true); // 2. swaps to the bar with "Account Details"
-        await z(1200);
-        flag("searchBar", true); // 3. only now: "No Result Found" at the bottom
+        flag("searchFilled", true);
+        await z(1400);
+        flag("searchBar", true);
         await z(1100);
         await say(z, NOTES.search);
         await z(2800);
+
+        // Give up on search, acknowledge, go pay.
+        await hush(z);
+        resetSearch();
+        await z(600);
+        await send(z, MSG.thanks); // this one pushes the chat up
+        await z(500);
       },
 
-      /* 2 · Leave the chat and pay in the bank app, one screen at a time. */
+      /* BEAT 2 · Leave the chat and pay in the bank app. */
       async function bank(z) {
-        $("note").classList.remove("show");
         setStep(-1);
         flag("bankScreen", true);
         await z(350);
@@ -183,34 +254,41 @@ export default function MembersProblem() {
           if (k === 1) await say(z, NOTES.bank);
           await z(1300);
         }
-        await z(900);
+        await hush(z);
+        await z(500);
       },
 
-      /* 3 · Back in the chat, scrolling for proof, then the gallery. */
+      /* BEAT 3 · Back in the chat; proof is needed; gallery; then it's sent. */
       async function proof(z) {
-        $("note").classList.remove("show");
-        flag("bankScreen", false);
-        flag("galleryScreen", false);
-        await z(600);
-        resetSearch();
-        scrollTo(0, 0);
+        flag("bankScreen", false); // chat is exactly where we left it
+        await z(800);
 
-        await z(900);
-        scrollTo(maxScroll() * 0.62, 2000);
-        await z(2300);
-        scrollTo(maxScroll(), 1600);
-        await z(1900);
+        await send(z, MSG.myReceipt);
+        await send(z, MSG.confirmed);
+        await z(700); // some time passes
+        await send(z, MSG.askTunde); // the question that needs proof
 
+        // Hunting for the old receipt: all the way up, then partway back down.
+        scrollTo(0, 2200);
+        await z(2500);
+        scrollTo(maxScroll() * 0.45, 1400);
+        await z(1700);
+
+        // Nothing here → the gallery.
         flag("galleryScreen", true);
         await z(1200);
         await say(z, NOTES.proof);
         await z(2800);
+        await hush(z);
         flag("galleryScreen", false);
-        await z(600);
+        await z(700);
+
+        // Receipt found and sent; admin confirms.
+        await send(z, MSG.tundeReceipt);
+        await send(z, MSG.seen);
       },
     ];
 
-    /** Run scenes from `index` onward; auto-loops back to the start. */
     async function play(index) {
       const run = ++R;
       const wait = (ms) =>
@@ -224,7 +302,7 @@ export default function MembersProblem() {
         $("phone").classList.add("ready");
         for (let i = index; i < SCENES.length; i++) {
           await SCENES[i](wait);
-          if (i < SCENES.length - 1) await wait(500);
+          if (i < SCENES.length - 1) await wait(400);
         }
         await wait(3500);
         play(0);
@@ -235,7 +313,8 @@ export default function MembersProblem() {
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduceMotion) {
-      // First state only: the chat as designed, no autoplay.
+      pushMsg(PILL, false);
+      [MSG.reminder, MSG.resend, MSG.details].forEach((m) => pushMsg(m, false));
       $("phone").classList.add("ready");
       return undefined;
     }
@@ -281,7 +360,6 @@ export default function MembersProblem() {
         </p>
       </div>
 
-      {/* ── Player ── */}
       <div data-role="player" className="relative mt-16 max-[1000px]:mt-11">
         <div className="relative isolate flex min-h-[660px] items-center justify-center overflow-hidden rounded-[8px] border border-black/10 py-12 max-[760px]:min-h-[760px]">
           <ProblemStoryBackdrop className="absolute inset-0" />
@@ -309,9 +387,6 @@ export default function MembersProblem() {
                         draggable="false"
                         className="block h-11 w-full"
                       />
-                      {/* Search field: the empty export sits underneath and the
-                          "Account Details" export fades in on top of it. No
-                          typed text, so nothing can go missing. */}
                       <div
                         data-role="searchField"
                         className="absolute inset-0 flex items-center justify-center bg-[#f7f7f7] opacity-0 transition-opacity duration-300 [&.on]:opacity-100"
@@ -335,27 +410,12 @@ export default function MembersProblem() {
                     </div>
                   </div>
 
-                  {/* The thread: pill + the exported conversation, moved as one
-                      track so scrolling is a single transform. */}
                   <div data-role="view" className="relative min-h-0 flex-1 overflow-hidden">
                     <div data-role="track" className="flex flex-col pt-4 will-change-transform">
-                      <img
-                        src={chatToday}
-                        alt=""
-                        draggable="false"
-                        className="block h-6 w-[102px] max-w-none flex-none ml-[75px]"
-                      />
-                      <img
-                        src={memberThread}
-                        alt=""
-                        draggable="false"
-                        className="mt-2 ml-[6px] block h-[1195px] w-[240px] max-w-none flex-none"
-                      />
+                      <div data-role="thread" className="flex flex-col items-start" />
                     </div>
                   </div>
 
-                  {/* Compose bar; the search bar ("No Result Found") covers it,
-                      but only after the "Account Details" search is showing. */}
                   <div className="relative z-10 h-[66px] flex-none bg-white">
                     <img
                       src={composeBar}
@@ -373,8 +433,7 @@ export default function MembersProblem() {
                   </div>
                 </div>
 
-                {/* Layer 2 — the bank app, one screen at a time. These exports
-                    carry their own status bar. */}
+                {/* Layer 2 — the bank app, one screen at a time. */}
                 <div
                   data-role="bankScreen"
                   className="pointer-events-none absolute inset-0 z-20 bg-[#f9f9fb] opacity-0 transition-opacity duration-500 [&.on]:opacity-100"
@@ -391,7 +450,7 @@ export default function MembersProblem() {
                   ))}
                 </div>
 
-                {/* Layer 3 — photo gallery (member-gallery.svg) */}
+                {/* Layer 3 — photo gallery */}
                 <div
                   data-role="galleryScreen"
                   className="pointer-events-none absolute inset-0 z-20 overflow-hidden bg-black opacity-0 transition-opacity duration-500 [&.on]:opacity-100"

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { X, Check } from "lucide-react";
+import { createPortal } from "react-dom";
 import { Button } from "../../../components/ui/Button";
 import TextIcon from "../../../assets/dashboard/custom-columns/text.svg";
 import DropdownIcon from "../../../assets/dashboard/custom-columns/dropdown.svg";
@@ -25,7 +26,7 @@ const OPTION_PLACEHOLDERS = ["Pending", "Paid", "Waived"];
 const SUCCESS_MS = 1800;
 
 const inputCls =
-  "w-full h-11 rounded-lg border bg-white px-3 text-base md:text-sm text-black placeholder-gray-400 outline-none transition-colors focus:border-[#002FA7]";
+  "w-full h-11 rounded-lg border bg-white px-3 text-base sm:text-sm text-black placeholder-gray-400 outline-none transition-colors focus:border-[#002FA7]";
 const borderOk = "border-surface-container-border";
 const borderBad = "border-red-400";
 
@@ -241,9 +242,9 @@ export default function AddColumnModal({ onClose, onSubmit, existingNames = [] }
 
   const optionCount = options.length;
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+      className="fixed inset-0 z-[85] flex items-center justify-center bg-black/40 p-4"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && phase === "form") onClose();
       }}
@@ -252,7 +253,7 @@ export default function AddColumnModal({ onClose, onSubmit, existingNames = [] }
         role="dialog"
         aria-modal="true"
         aria-labelledby="add-column-title"
-        className="relative w-full max-w-[640px] max-h-[90vh] overflow-y-auto rounded-xl bg-white shadow-xl"
+        className="relative w-full max-w-[640px] max-h-[90vh] overflow-y-auto rounded-sm bg-white shadow-xl"
       >
         {phase === "success" ? (
           <SuccessView />
@@ -307,8 +308,8 @@ export default function AddColumnModal({ onClose, onSubmit, existingNames = [] }
                   aria-haspopup="listbox"
                   aria-expanded={typeMenuOpen}
                   onClick={() => setTypeMenuOpen((o) => !o)}
-                  className={`${inputCls} flex items-center justify-between text-left font-normal normal-case ${
-                    errors.type ? borderBad : borderOk
+                  className={`${inputCls} !flex !items-center !justify-between text-left font-normal normal-case ${
+                    errors.type ? borderBad : "!border-surface-container-border"
                   }`}
                 >
                   {selectedType ? (
@@ -325,7 +326,7 @@ export default function AddColumnModal({ onClose, onSubmit, existingNames = [] }
                   <div
                     role="listbox"
                     aria-label="Field type"
-                    className="absolute left-0 right-0 top-full mt-1 z-10 rounded-lg border border-surface-container-border bg-white py-1.5 shadow-lg"
+                    className="mt-1 rounded-sm border border-surface-container-border bg-white py-1.5 shadow-lg"
                   >
                     {FIELD_TYPES.map((t) => (
                       <Button
@@ -499,6 +500,7 @@ export default function AddColumnModal({ onClose, onSubmit, existingNames = [] }
           </form>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

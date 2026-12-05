@@ -45,7 +45,7 @@ export default function MemberPaymentsSection({
   customColumns = [],
   customValues = {},
   onCustomValueChange,
-  onAddColumn,
+  // onAddColumn,
 }) {
   const [filterOpen, setFilterOpen] = useState(false);
   const hasFilters = !!(planFilter || statusFilter);
@@ -85,16 +85,16 @@ export default function MemberPaymentsSection({
         </div>
         <div className="flex items-center gap-1.5 text-xs self-end sm:self-auto">
           <div className="flex flex-wrap items-center justify-end gap-1.5 text-xs self-end sm:self-auto">
-            <Button
-              variant="outline-neutral"
-              size="xs"
-              fullWidth={false}
-              onClick={onAddColumn}
-              disabled={!communityId}
-              className="!text-[11px]"
-            >
-              <Plus size={12} /> Add A Column
-            </Button>
+          {/* <Button
+            variant="outline-neutral"
+            size="xs"
+            fullWidth={false}
+            onClick={onAddColumn}
+            disabled={!communityId}
+            className="!text-[11px]"
+          >
+            <Plus size={12} /> Add A Column
+          </Button> */}
             <div className="flex items-center gap-1.5">
               <span className="text-[10px] font-normal text-gray-400">Sort by:</span>
               <Button

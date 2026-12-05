@@ -116,6 +116,7 @@ export default function Payments() {
             size="sm-tight"
             fullWidth={false}
             onClick={() => setCreateOpen(true)}
+            className="!text-[11px]"
           >
             <Plus size={13} /> Create Payment Plan
           </Button>

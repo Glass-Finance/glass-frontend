@@ -378,6 +378,7 @@ function DashboardContent({ isPaying, communityId }) {
               size="sm-tight"
               fullWidth={false}
               onClick={() => navigate(`/dashboard/payments?community=${communityId ?? ""}`)}
+              className="!text-[11px]"
             >
               Create Payment Plan
             </Button>
@@ -386,6 +387,7 @@ function DashboardContent({ isPaying, communityId }) {
               size="sm-tight"
               fullWidth={false}
               onClick={() => setAddMemberOpen(true)}
+              className="!text-[11px]"
             >
               <Plus size={14} /> Add Member
             </Button>
@@ -397,7 +399,7 @@ function DashboardContent({ isPaying, communityId }) {
         {currentUser && !currentUser.phoneVerified && (
           <button
             onClick={() => navigate(`/dashboard/settings/account/profile?verify=phone`)}
-            className="w-full flex items-center justify-between gap-3 text-left bg-brand-mist rounded px-6 py-3 mb-5 border border-hairline cursor-pointer"
+            className="w-full flex items-center justify-between gap-3 text-left bg-brand-mist rounded-sm px-6 py-3 mb-5 border border-hairline cursor-pointer"
           >
             <div>
               <p className="text-sm font-semibold text-brand m-0">Add Your Phone Number</p>

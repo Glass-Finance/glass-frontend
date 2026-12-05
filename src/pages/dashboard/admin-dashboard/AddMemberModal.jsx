@@ -241,7 +241,7 @@ export default function AddMemberModal({ onClose, communityId, communitySlug }) 
   if (showSuccess) {
     return (
       <div className="fixed inset-0 z-70 flex items-center justify-center p-4 bg-black/20">
-        <div className="bg-surface-bg rounded-2xl w-full max-w-md shadow-2xl py-14 px-8 flex items-center justify-center">
+        <div className="bg-surface-bg rounded-sm w-full max-w-md shadow-2xl py-14 px-8 flex items-center justify-center">
           <SuccessBadge message="Members Invited!" />
         </div>
       </div>
@@ -261,7 +261,7 @@ export default function AddMemberModal({ onClose, communityId, communitySlug }) 
           crisp white panel over a lightly-dimmed backdrop, not a frosted
           one. Kept the split scroll/outer-layer structure regardless,
           since it's still good practice independent of this fix. */}
-      <div className="bg-stacked-container rounded-2xl w-full max-w-4xl shadow-2xl overflow-hidden">
+      <div className="bg-stacked-container rounded-sm w-full max-w-4xl shadow-2xl overflow-hidden">
         <div className="max-h-[90vh] overflow-y-auto">
           {/* Header */}
           <div className="flex items-start justify-between px-3 pt-7 pb-4">
@@ -285,7 +285,7 @@ export default function AddMemberModal({ onClose, communityId, communitySlug }) 
 
           <div className="px-3 pb-8 flex flex-col gap-2">
             {/* Invite link banner */}
-            <div className="flex items-center justify-between px-3 py-4 rounded-xl bg-brand-mist border border-[#0E628C33]">
+            <div className="flex items-center justify-between px-3 py-4 rounded-sm bg-brand-mist border border-[#0E628C33]">
               <div>
                 <p className="text-xs text-gray-900 mb-0.5">Your community is ready to grow.</p>
                 <p className="text-xs text-gray-500">
@@ -308,7 +308,7 @@ export default function AddMemberModal({ onClose, communityId, communitySlug }) 
               Figma, distinct from the modal's own white background; already
               a real token (bg-stacked-container) used for nested panels
               elsewhere, just not wired in here. */}
-            <div className="bg-surface-bg rounded-lg p-6 border border-surface-container-border">
+            <div className="bg-surface-bg rounded-sm p-6 border border-surface-container-border">
               <h3 className="text-sm font-medium text-gray-900 mb-4">
                 Prefer To Add Members Directly?
               </h3>
@@ -345,7 +345,7 @@ export default function AddMemberModal({ onClose, communityId, communitySlug }) 
                     </Button>
                   </div>
 
-                  <div className="rounded-md overflow-x-auto mb-4 border border-surface-container-border">
+                  <div className="rounded-sm overflow-x-auto mb-4 border border-surface-container-border">
                     <table className="w-full text-xs">
                       <thead>
                         <tr className="bg-gray-50">
@@ -396,7 +396,7 @@ export default function AddMemberModal({ onClose, communityId, communitySlug }) 
                     }}
                     onDragLeave={() => setDragOver(false)}
                     onDrop={handleDrop}
-                    className={`w-full rounded-lg flex flex-col items-center justify-center py-14 cursor-pointer transition-all mb-5 min-h-[140px] border-2 border-dashed ${dragOver ? "bg-brand-wash border-brand" : "bg-surface-page border-[#D1D5DB]"}`}
+                    className={`w-full rounded-sm flex flex-col items-center justify-center py-14 cursor-pointer transition-all mb-5 min-h-[140px] border-2 border-dashed ${dragOver ? "bg-brand-wash border-brand" : "bg-surface-page border-[#D1D5DB]"}`}
                   >
                     <input
                       ref={fileRef}
@@ -453,7 +453,7 @@ export default function AddMemberModal({ onClose, communityId, communitySlug }) 
                     </div>
 
                     {urlStage === "fetching" && (
-                      <div className="mt-3 rounded-lg flex flex-col items-center justify-center py-10 border-2 border-dashed border-brand bg-brand-wash">
+                      <div className="mt-3 rounded-sm flex flex-col items-center justify-center py-10 border-2 border-dashed border-brand bg-brand-wash">
                         <div className="relative w-16 h-16 mb-3">
                           <svg viewBox="0 0 64 64" className="w-16 h-16 -rotate-90">
                             <circle
@@ -494,7 +494,7 @@ export default function AddMemberModal({ onClose, communityId, communitySlug }) 
                     )}
 
                     {urlStage === "complete" && urlFileInfo && (
-                      <div className="mt-3 flex items-center justify-between gap-3 rounded-lg px-4 py-3 border border-surface-container-border">
+                      <div className="mt-3 flex items-center justify-between gap-3 rounded-sm px-4 py-3 border border-surface-container-border">
                         <FileSpreadsheet size={20} className="text-success flex-shrink-0" />
                         <div className="flex-1 min-w-0">
                           <p className="text-xs text-gray-900 truncate">{urlFileInfo.name}</p>
@@ -529,7 +529,7 @@ export default function AddMemberModal({ onClose, communityId, communitySlug }) 
                 <>
                   <p className="text-sm font-medium text-gray-900 mb-2">Enter Email(s):</p>
                   <div
-                    className={`rounded-lg p-3 flex flex-wrap items-center gap-2 mb-1 border min-h-[60px] bg-white focus-within:border-[#002FA7] transition-colors ${emailChipError ? "border-danger" : "border-surface-container-border"}`}
+                    className={`rounded-sm p-3 flex flex-wrap items-center gap-2 mb-1 border min-h-[60px] bg-white focus-within:border-[#002FA7] transition-colors ${emailChipError ? "border-danger" : "border-surface-container-border"}`}
                   >
                     {emails.map((em, i) => (
                       <span

@@ -66,6 +66,10 @@ const SECTION_CONFIG = {
 const TABS = ["All", "Payments", "Community"];
 const TAB_CAT = { Payments: ["payment", "urgent"], Community: ["member"] };
 
+// Both header button rows (cross-community and per-community) share these
+// props so the two views can never drift apart in size again.
+const HEADER_BUTTON_CLASS = "!text-[11px]";
+
 function useNotificationDetail(notifications, markRead) {
   const { notifications: allNotifications } = useAllNotifications();
   const [openNotif, setOpenNotif] = useState(null);
@@ -133,7 +137,7 @@ function AllCommunitiesNotifications() {
             <p className="text-sm text-gray-400">Updates across every community you manage.</p>
           </div>
           {notifications.length > 0 && (
-            <div className="flex items-center gap-2.5 flex-shrink-0">
+            <div className="flex items-center gap-2 flex-shrink-0">
               {unreadCount > 0 && (
                 <Button
                   variant="primary"
@@ -141,7 +145,7 @@ function AllCommunitiesNotifications() {
                   fullWidth={false}
                   onClick={() => markAllRead()}
                   disabled={isMarkingAllRead}
-                  className="self-start flex-shrink-0"
+                  className={HEADER_BUTTON_CLASS}
                 >
                   Mark All As Read
                 </Button>
@@ -149,10 +153,10 @@ function AllCommunitiesNotifications() {
               <Button
                 variant="outline-caution"
                 size="sm-tight"
+                fullWidth={false}
                 onClick={() => clearAll()}
                 disabled={isClearingAll}
-                fullWidth={false}
-                className="self-start flex-shrink-0"
+                className={HEADER_BUTTON_CLASS}
               >
                 Clear All
               </Button>
@@ -239,22 +243,24 @@ function CommunityNotifications() {
                 Stay on top of payments, member activity, and alerts.
               </p>
             </div>
-            <div className="flex items-center gap-2.5 flex-shrink-0">
+            <div className="flex items-center gap-2 flex-shrink-0">
               <Button
                 variant="primary"
-                size="xs"
+                size="sm-tight"
                 fullWidth={false}
                 onClick={() => markAllRead()}
                 disabled={isMarkingAllRead || unreadCount === 0}
+                className={HEADER_BUTTON_CLASS}
               >
                 Mark All As Read
               </Button>
               <Button
                 variant="outline-caution"
-                size="xs"
+                size="sm-tight"
+                fullWidth={false}
                 onClick={() => clearAll()}
                 disabled={isClearingAll || notifications.length === 0}
-                fullWidth={false}
+                className={HEADER_BUTTON_CLASS}
               >
                 Clear All
               </Button>
@@ -266,7 +272,7 @@ function CommunityNotifications() {
       {/* Tabs — matches Settings' Account/Finance/Community segmented style */}
       {!isEmpty && (
         <div className="overflow-x-auto flex-shrink-0 mb-5">
-          <div className="flex gap-1 bg-stacked-container rounded-md p-1 w-fit border border-surface-page">
+          <div className="flex gap-1 bg-stacked-container rounded-sm p-1 w-fit border border-surface-page">
             {TABS.map((t) => {
               const count =
                 t === "All"
@@ -279,7 +285,7 @@ function CommunityNotifications() {
                 <button
                   key={t}
                   onClick={() => setTab(t)}
-                  className={`flex items-center gap-1.5 px-4 py-2 text-[13px] rounded transition-all cursor-pointer border-none font-medium
+                  className={`flex items-center gap-1.5 px-4 py-2 text-[13px] rounded-sm transition-all cursor-pointer border-none font-medium
                 ${active ? "bg-white text-gray-900 shadow-sm" : "bg-transparent text-gray-500 hover:text-gray-800"}`}
                 >
                   {t}

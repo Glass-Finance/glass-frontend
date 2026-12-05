@@ -96,11 +96,11 @@ const SCENE =
 
 // The callout card that wipes in beside a device (or under it on phones).
 const NOTE_WRAP =
-  "flex items-center [clip-path:inset(0_100%_0_0)] transition-[clip-path] duration-700 [&.show]:[clip-path:inset(0)] max-[760px]:flex-col max-[760px]:items-center";
+  "w-max flex items-center [clip-path:inset(0_100%_0_0)] transition-[clip-path] duration-700 [&.show]:[clip-path:inset(0)] max-[760px]:flex-col max-[760px]:items-center";
 const NOTE_LINE =
   "w-[46px] flex-none border-t-2 border-dashed border-[#e0ab88] max-[760px]:h-7 max-[760px]:w-auto max-[760px]:border-t-0 max-[760px]:border-l-2";
 const NOTE_CARD =
-  "max-w-[210px] rounded-lg border-l-4 border-[#e0ab88] bg-white px-4 py-3 text-[15px] leading-[1.35] font-medium text-[#0f1d6e] shadow-[0_8px_24px_#0000001a]";
+  "w-[210px] rounded-lg border-l-4 border-[#e0ab88] bg-white px-4 py-3 text-[15px] leading-[1.35] font-medium text-[#0f1d6e] shadow-[0_8px_24px_#0000001a]";
 
 // Device: fades up when its scene turns on.
 const DEVICE =
@@ -372,7 +372,7 @@ export default function ProblemSection() {
 
             {/* ── Scene 1: group chat ── */}
             <div data-role="scene" className={SCENE}>
-              <div className="flex items-center justify-center max-[760px]:flex-col">
+              <div className="relative flex flex-col items-center">
                 <div
                   className={PHONE}
                   role="img"
@@ -410,7 +410,7 @@ export default function ProblemSection() {
                   </div>
                   <img src={phoneFrame} alt="" draggable="false" className={FRAME} />
                 </div>
-                <div data-role="chatNote" className={`mt-[120px] max-[760px]:mt-4 ${NOTE_WRAP}`}>
+                <div data-role="chatNote" className={`absolute top-[120px] left-full max-[760px]:static max-[760px]:mt-4 ${NOTE_WRAP}`}>
                   <i className={NOTE_LINE} />
                   <span className={NOTE_CARD}>
                     Everyone says they&apos;ve paid. Who actually did?
@@ -421,7 +421,7 @@ export default function ProblemSection() {
 
             {/* ── Scene 2: bank SMS ── */}
             <div data-role="scene" className={SCENE}>
-              <div className="flex items-center justify-center max-[760px]:flex-col">
+              <div className="relative flex flex-col items-center">
                 <div
                   className={PHONE}
                   role="img"
@@ -496,7 +496,7 @@ export default function ProblemSection() {
                   </div>
                   <img src={phoneFrame} alt="" draggable="false" className={FRAME} />
                 </div>
-                <div data-role="chatNote" className={`mt-[120px] max-[760px]:mt-3 ${NOTE_WRAP}`}>
+                <div data-role="chatNote" className={`absolute top-[120px] left-full max-[760px]:static max-[760px]:mt-4 ${NOTE_WRAP}`}>
                   <i className={NOTE_LINE} />
                   <span className={NOTE_CARD}>Who is J Ngozi? Which member? Which due?</span>
                 </div>

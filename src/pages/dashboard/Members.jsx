@@ -20,6 +20,7 @@ import {
   ChevronRight,
   Download,
 } from "lucide-react";
+import FilterIcon from "../../assets/dashboard/filter.svg";
 import EmptyState from "../../components/common/EmptyState";
 import addMembersIllustration from "../../assets/dashboard/empty-states/add-members-illustration.webp";
 import { useActiveCommunityId } from "../../hooks/useActiveCommunityId";
@@ -103,14 +104,14 @@ function FilterPanel({ planOptions, filters, onApply, onClose }) {
   return (
     <>
       <div className="fixed inset-0 z-10" onClick={onClose} />
-      <div className="absolute left-0 sm:left-auto sm:right-0 top-full mt-2 bg-white rounded-xl border border-surface-container-border shadow-lg z-20 p-4 w-64">
+      <div className="absolute left-0 sm:left-auto sm:right-0 top-full mt-2 bg-white rounded-sm border border-surface-container-border shadow-lg z-20 p-4 w-64">
         <div className="flex flex-col gap-3">
           <div>
             <label className="block text-xs font-medium text-gray-700 mb-1">Plan</label>
             <select
               value={plan}
               onChange={(e) => setPlan(e.target.value)}
-              className="w-full px-2.5 py-2 rounded-lg border border-gray-200 text-xs bg-white focus:border-[#002FA7] transition-colors"
+              className="w-full px-2.5 py-2 rounded-sm border border-gray-200 text-xs bg-white focus:border-[#002FA7] transition-colors"
             >
               <option value="">All plans</option>
               {planOptions.map((p) => (
@@ -125,7 +126,7 @@ function FilterPanel({ planOptions, filters, onApply, onClose }) {
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value)}
-              className="w-full px-2.5 py-2 rounded-lg border border-gray-200 text-xs bg-white focus:border-[#002FA7] transition-colors"
+              className="w-full px-2.5 py-2 rounded-sm border border-gray-200 text-xs bg-white focus:border-[#002FA7] transition-colors"
             >
               <option value="">All statuses</option>
               <option value="Paid">Paid</option>
@@ -334,10 +335,11 @@ export default function Members() {
             {inviteLink && (
               <Button
                 variant="outline-neutral"
-                size="xs"
+                size="sm-tight"
                 fullWidth={false}
                 onClick={() => copyInviteLinkText(inviteLink)}
                 title={inviteLink}
+                className="!text-[11px]"
               >
                 {linkCopied ? <Check size={13} /> : <Copy size={13} />}
                 {linkCopied ? "Copied!" : "Copy Invite Link"}
@@ -348,6 +350,7 @@ export default function Members() {
               size="sm-tight"
               fullWidth={false}
               onClick={() => setModalOpen(true)}
+              className="!text-[11px]"
             >
               <Plus size={13} /> Add Member
             </Button>
@@ -366,7 +369,7 @@ export default function Members() {
           return (
             <button
               onClick={() => navigate("/dashboard/join-requests")}
-              className="w-full flex items-center justify-between gap-4 px-5 py-3.5 rounded-xl border border-amber-100 mb-5 text-left cursor-pointer bg-warning-wash"
+              className="w-full flex items-center justify-between gap-4 px-5 py-3.5 rounded-sm border border-amber-100 mb-5 text-left cursor-pointer bg-warning-wash"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <Clock size={15} className="flex-shrink-0 text-warning" />
@@ -439,7 +442,7 @@ export default function Members() {
       )}
 
       {!isEmpty && (
-        <div className="bg-surface-container rounded-xl border border-surface-container-border">
+        <div className="bg-surface-container rounded-sm border border-surface-container-border">
           <div className="flex items-center justify-between px-5 py-4">
             <span className="text-sm font-medium text-black">Member Payments</span>
             <Button
@@ -448,13 +451,14 @@ export default function Members() {
               fullWidth={false}
               onClick={exportCsv}
               disabled={isExporting}
+              className="!text-[11px]"
             >
-              <Download size={13} /> {isExporting ? "Exporting…" : "Export Csv"}
+              <Download size={13} /> {isExporting ? "Exporting…" : "Export CSV"}
             </Button>
           </div>
 
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between px-5 pb-3 gap-2">
-            <div className="flex items-center gap-2 bg-gray-50 rounded-lg px-3 py-2 border border-surface-container-border w-full sm:flex-1 sm:min-w-0 sm:max-w-xs focus-within:border-[#002FA7] transition-colors">
+            <div className="flex items-center gap-2 bg-gray-50 rounded-sm px-3 py-2 border border-surface-container-border w-full sm:flex-1 sm:min-w-0 sm:max-w-xs focus-within:border-[#002FA7] transition-colors">
               <Search size={12} className="text-gray-400" />
               <input
                 aria-label="Search members"
@@ -471,8 +475,10 @@ export default function Members() {
                   size="xs"
                   fullWidth={false}
                   onClick={() => setFilterOpen((o) => !o)}
+                  className="!text-[11px] gap-1.5"
                 >
-                  <Filter size={12} /> Filter
+                  <img src={FilterIcon} alt="" className="w-3.5 h-3.5" />
+                  Filter
                 </Button>
                 {filterOpen && (
                   <FilterPanel
@@ -489,13 +495,16 @@ export default function Members() {
                   size="xs"
                   fullWidth={false}
                   onClick={() => setSortOpen((o) => !o)}
+                  className="!text-[11px] gap-1"
                 >
-                  Sort by: {sort} <ChevronDown size={11} />
+                  <span className="text-[10px] font-normal text-gray-400">Sort by:</span>
+                  <span className="font-medium">{sort}</span>
+                  <ChevronDown size={11} />
                 </Button>
                 {sortOpen && (
                   <>
                     <div className="fixed inset-0 z-10" onClick={() => setSortOpen(false)} />
-                    <div className="absolute right-0 top-full mt-1 bg-white rounded-lg border border-surface-container-border shadow-lg z-20 overflow-hidden min-w-[150px]">
+                    <div className="absolute right-0 top-full mt-1 bg-white rounded-sm border border-surface-container-border shadow-lg z-20 overflow-hidden min-w-[150px]">
                       {SORT_OPTIONS.map((o) => (
                         <button
                           key={o}

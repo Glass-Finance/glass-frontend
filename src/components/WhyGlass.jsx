@@ -9,11 +9,11 @@ const faqs = [
   },
   {
     q: "What happens if a payment fails?",
-    a: "Glass automatically retries the payment and sends a gentle SMS/WhatsApp reminder to the member. Your treasurer is notified immediately so nothing slips through the cracks.",
+    a: "The payment stays due and the member is notified in-app so they can pay manually — no expired card, insufficient funds, or declined transaction gets silently retried against a member's card. Your treasurer sees it too, so nothing slips through the cracks.",
   },
   {
     q: "Can members see all transactions?",
-    a: "Yes. Every member has access to a transparent ledger showing all income and expenditure for the organisation. Admins can control visibility settings per category.",
+    a: "Members see their own dues, payment history, and receipts in full. Your association's overall collected and outstanding totals are visible to admins on the dashboard.",
   },
   {
     q: "Is Glass secure?",
@@ -84,13 +84,13 @@ export default function WhyGlass() {
         <div className="text-center mb-14">
           {/* Badge */}
           <div className="mb-6">
-            <span className="inline-flex items-center border border-brand-deep/25 text-brand-deep text-[13px] font-medium px-5 py-2 rounded-full">
+            <span className="inline-flex items-center border border-[#001f6e]/25 text-[#001f6e] text-[13px] font-medium px-5 py-2 rounded-full">
               FAQ
             </span>
           </div>
 
           {/* Headline — BlurText word-by-word */}
-          <h2 className="font-sans text-[clamp(32px,5vw,58px)] font-bold text-brand-ink leading-tight tracking-tight mb-4">
+          <h2 className="font-sans text-[clamp(32px,5vw,58px)] font-bold text-[#001f6e] leading-tight tracking-tight mb-4">
             <BlurText
               text="Frequently Asked Questions"
               animateBy="words"
@@ -101,7 +101,7 @@ export default function WhyGlass() {
             />
           </h2>
 
-          <p className="text-[16px] text-ink-cool max-w-[640px] mx-auto leading-relaxed text-center">
+          <p className="text-[16px] text-[#9099b2] max-w-[640px] mx-auto leading-relaxed text-center">
             Everything you need to know about using Glass, from setting up dues to tracking payments
             and ensuring full transparency.
           </p>
@@ -113,7 +113,7 @@ export default function WhyGlass() {
             <div
               key={faq.q}
               ref={(el) => (itemRefs.current[i] = el)}
-              className="bg-surface-container border-surface-container-border rounded-xl mb-3 overflow-hidden border shadow-[0_2px_10px_rgba(15,29,110,0.06)] transition-all duration-300"
+              className="bg-white/60 border-[#E0E0EB] rounded-xl mb-3 overflow-hidden border shadow-[0_2px_10px_rgba(15,29,110,0.06)] transition-all duration-300"
             >
               <button
                 className="w-full flex items-center gap-4 px-6 py-5 text-left bg-transparent border-none cursor-pointer"
@@ -121,12 +121,12 @@ export default function WhyGlass() {
               >
                 <div
                   className={`flex-shrink-0 w-1 rounded-full self-stretch transition-all duration-300 ${
-                    open === i ? "bg-brand-deep" : "bg-transparent"
+                    open === i ? "bg-[#001f6e]" : "bg-transparent"
                   }`}
                 />
                 <span
                   className={`flex-1 font-bold text-[16px] leading-snug transition-colors duration-200 ${
-                    open === i ? "text-brand-deep" : "text-brand-ink"
+                    open === i ? "text-[#001f6e]" : "text-[#001f6e]"
                   }`}
                 >
                   {faq.q}
@@ -134,8 +134,8 @@ export default function WhyGlass() {
                 <div
                   className={`flex-shrink-0 w-8 h-8 rounded-full border flex items-center justify-center text-[18px] leading-none transition-all duration-300 ${
                     open === i
-                      ? "bg-brand-deep border-brand-deep text-white"
-                      : "border-[#d1d5e0] text-ink-cool"
+                      ? "bg-[#001f6e] border-[#001f6e] text-white"
+                      : "border-[#d1d5e0] text-[#9099b2]"
                   }`}
                 >
                   {open === i ? "−" : "+"}
@@ -145,7 +145,7 @@ export default function WhyGlass() {
               <div
                 className={`overflow-hidden transition-all duration-300 ease-out ${open === i ? "max-h-[200px]" : "max-h-0"}`}
               >
-                <p className="text-[15px] text-ink-cool leading-relaxed pl-11 pr-14 pb-6">
+                <p className="text-[15px] text-[#9099b2] leading-relaxed pl-11 pr-14 pb-6">
                   {faq.a}
                 </p>
               </div>
@@ -158,7 +158,7 @@ export default function WhyGlass() {
           <a
             ref={btnRef}
             href="mailto:glasspayhq@gmail.com"
-            className="inline-flex items-center gap-2.5 bg-brand text-white font-semibold text-[15px] px-7 py-3.5 rounded-full no-underline shadow-lg shadow-brand/25 transition-[background,transform,box-shadow] duration-200 ease-in-out hover:opacity-90 hover:-translate-y-[3px] hover:shadow-[0_10px_28px_rgba(0,47,167,0.35)]"
+            className="inline-flex items-center gap-2.5 rounded-sm bg-[#002FA7] px-7 py-3.5 text-[15px] font-semibold text-white no-underline shadow-lg shadow-[#002FA7]/25 transition-[background,transform,box-shadow] duration-200 ease-in-out hover:opacity-90 hover:-translate-y-[3px] hover:shadow-[0_10px_28px_rgba(0,47,167,0.35)]"
           >
             Ask A Question
             <span className="flex-shrink-0 w-6 h-6 rounded-full bg-white/20 flex items-center justify-center">

@@ -1,11 +1,14 @@
 import { NavLink } from "react-router-dom";
 import { BookOpen, FileSpreadsheet } from "lucide-react";
+
+// No bottom margin here: the parent decides the spacing, so the tabs can sit
+// in a row with the page actions without being pushed off their centre line.
 export default function RecordsTabs({ identifier }) {
   const suffix = `?community=${encodeURIComponent(identifier ?? "")}`;
   return (
     <nav
       aria-label="Record book"
-      className="inline-flex gap-1 mb-5 bg-stacked-container rounded-g-1 p-1"
+      className="inline-flex gap-1 bg-stacked-container rounded-g-1 p-1"
     >
       {[
         ["All records", "/dashboard/records", BookOpen],

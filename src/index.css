@@ -70,16 +70,24 @@
      --color-accent-indigo (#4f46e5), neither of which is in the design. */
   --color-brand-purple: #6b2fb5;
 
-  /* Figma's corner-radius scale: four values, nothing else. 4px is used by
-     every button at every state -- where Figma conflicts with itself on
-     hover radius, the smaller value wins (docs/design-system.md §2.1).
-     Deliberately NOT --radius-xs/sm/md/lg: those are Tailwind's built-in
-     scale, and remapping them to 12/16 would enlarge every card and input
-     that already uses rounded-md/rounded-lg. These are additive. */
-  --radius-g-1: 4px;
-  --radius-g-2: 8px;
-  --radius-g-3: 12px;
-  --radius-g-4: 16px;
+ /* One corner radius across the app: Tailwind's sm (4px). Every rounded-*
+   step except rounded-full resolves to it, so existing classes in
+   components don't need touching. rounded-full is a utility, not a
+   token, so pills, avatars and badges stay round. */
+--radius-xs: 0.25rem;
+--radius-sm: 0.25rem;
+--radius-md: 0.25rem;
+--radius-lg: 0.25rem;
+--radius-xl: 0.25rem;
+--radius-2xl: 0.25rem;
+--radius-3xl: 0.25rem;
+
+/* Kept so existing rounded-g-* classes and the .legal-prose focus ring
+   still work; all four now match. */
+--radius-g-1: 0.25rem;
+--radius-g-2: 0.25rem;
+--radius-g-3: 0.25rem;
+--radius-g-4: 0.25rem;
 
   /* Success/danger pair used by payment-outcome screens (member app's
      PaymentSuccess, dashboard's PaymentCallback) — the same two hex values
@@ -794,12 +802,19 @@ section {
   font-weight: 600;
 }
 .legal-prose a {
-  color: #002fa7;
+  color: var(--color-brand);
   text-decoration: underline;
+  transition: color 0.15s ease;
 }
 
 .legal-prose a:hover {
-  text-decoration-thickness: 2px;
+  color: var(--color-brand-hover);
+}
+
+.legal-prose a:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-g-1);
 }
 
 /* Scoped one-notch downscale for the admin dashboard (Sidebar/Topbar/every
@@ -1989,6 +2004,51 @@ html.dashboard-compact {
     aspect-ratio: var(--ar);
     /* rises into place instead of sliding in from the side */
     transform: translateY(30px);
+  }
+}
+
+/* ── How it works: scroll-pinned steps ───────────────────────────────────────
+   ADD to src/index.css, anywhere after the existing .hiw-* block.
+
+   .hiw-track is tall; .hiw-pin is sticky inside it and one viewport high, so
+   the card stays put while the track scrolls past. useScrollSteps() turns the
+   scrolled distance into the active step. The extra height of the track
+   (calc below) is the scroll distance: ONE zone of 55svh per step. Raise
+   55svh for a slower, longer pause per step; lower it for quicker steps.
+
+   --hiw-nav is the height of the fixed site header, so the pinned card is
+   centred in the space BELOW it. Match it to the real header height. */
+
+.hiw-track {
+  --hiw-nav: 72px;
+  position: relative;
+  height: calc(100vh + var(--hiw-steps, 4) * 55vh);
+  height: calc(100svh + var(--hiw-steps, 4) * 55svh);
+}
+
+.hiw-pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--hiw-nav) 0 20px;
+}
+
+.hiw-pin .hiw-slot {
+  width: 100%;
+}
+
+/* Desktop: the card keeps its 1216:587 shape, so on a short window it must
+   shrink to fit the height left under the header (otherwise the pinned card
+   would be cut off). Never wider than its column. */
+@media (min-width: 761px) {
+  .hiw-pin .hiw-slot {
+    width: min(100%, calc((100vh - var(--hiw-nav) - 72px) * 1216 / 587));
+    width: min(100%, calc((100svh - var(--hiw-nav) - 72px) * 1216 / 587));
   }
 }
 

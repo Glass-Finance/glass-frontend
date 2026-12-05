@@ -1,31 +1,29 @@
-import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "motion/react";
 import { goToApp } from "../../utils/deviceRedirect";
+import useScrollSteps from "../../hooks/useScrollSteps";
 
-// ── How it works ────────────────────────────────────────────────────────────
-// ONE purple card that plays through four steps. Each step is a "scene"
-// (circled icon + title + framed screenshot); all four are stacked in the
+// ── How it works (organizations) ─────────────────────────────────────────────────
+// ONE purple card that walks through the steps. Each step is a "scene"
+// (circled icon + title + framed screenshot); all scenes are stacked in the
 // same card and only the active one is visible, so switching steps swaps the
-// content, not the card.
+// content, not the card. Styling is the shared .hiw-* block in index.css.
 //
-// Geometry is in the card's own coordinate space (1216x587), exactly as
-// before, and scales with the viewport via container queries (.hiw-* in
-// index.css):
-//   ix       – left offset of the info block (icon + title), % of card width
-//   ar       – aspect ratio of the screenshot box, used once on mobile
-//   dir      – which way the screenshot slides in (+1 right, -1 left)
-//   framePos – the bordered frame, % of the card
-//   screenPos– the screenshot inside its frame, % of the frame
+// SCROLL-DRIVEN, not timed: the card is pinned in the viewport (sticky) and
+// the step follows how far you have scrolled through the tall .hiw-track
+// wrapper — one scroll zone per step. After the last step the card unpins and
+// the page carries on to the next section. See useScrollSteps and the
+// .hiw-track / .hiw-pin rules in index.css. There is no autoplay, hover-pause
+// or swipe any more.
 //
-// Playback: starts the first time the card is ~40% on screen and advances
-// every STEP_MS. It holds while the pointer is over the card and while the
-// card is off-screen; swiping on touch jumps a step. With
-// prefers-reduced-motion there is no autoplay, so the first step simply
-// stays put (swipe still works).
+// Geometry is in the card's own coordinate space (1216x587):
+//   ix        – left offset of the info block (icon + title), % of card width
+//   ar        – aspect ratio of the screenshot box, used once on mobile
+//   dir       – which way the screenshot slides in (+1 right, -1 left)
+//   framePos  – the bordered frame, % of the card
+//   screenPos – the screenshot inside its frame, % of the frame
 const STEPS = [
   {
-    label: "Create community",
     ix: "1.97%",
     ar: "596/480",
     dir: "1",
@@ -37,7 +35,6 @@ const STEPS = [
     screenPos: { left: "3.286%", top: "4.545%", width: "85.143%", height: "90.909%" },
   },
   {
-    label: "Add members",
     ix: "66.4%",
     ar: "622/480",
     dir: "-1",
@@ -49,7 +46,6 @@ const STEPS = [
     screenPos: { left: "3.582%", top: "4.545%", width: "92.836%", height: "90.909%" },
   },
   {
-    label: "Payment plan",
     ix: "1.97%",
     ar: "497/480",
     dir: "1",
@@ -62,7 +58,6 @@ const STEPS = [
     screenPos: { left: "4.404%", top: "4.554%", width: "91.193%", height: "91.082%" },
   },
   {
-    label: "Go live",
     ix: "64.06%",
     ar: "640/480",
     dir: "-1",
@@ -76,54 +71,11 @@ const STEPS = [
 ];
 
 const COUNT = STEPS.length;
-const STEP_MS = 6000; // time each step stays on screen
 
 export default function OrganizationHowItWorks() {
   const navigate = useNavigate();
-  const slotRef = useRef(null);
-  const swipeX = useRef(null);
-  const noObserver = typeof window !== "undefined" && !("IntersectionObserver" in window);
-  const [active, setActive] = useState(0);
-  const [started, setStarted] = useState(noObserver); // first time on screen
-  const [inView, setInView] = useState(noObserver);
-  const [hovered, setHovered] = useState(false);
+  const { trackRef, active, started } = useScrollSteps(COUNT);
   const onCtaClick = () => goToApp("/sign-up", navigate);
-
-  // Observe the plain wrapper, never the card itself: the card starts fully
-  // clipped (clip-path), and an IntersectionObserver reads a clipped target as
-  // 0% visible, so it would never fire.
-  useEffect(() => {
-    const el = slotRef.current;
-    if (!el) return undefined;
-    if (!("IntersectionObserver" in window)) return undefined;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setInView(entry.isIntersecting);
-        if (entry.isIntersecting) setStarted(true);
-      },
-      { threshold: 0.4 },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  const go = (i) => setActive(((i % COUNT) + COUNT) % COUNT);
-
-  // Autoplay. Re-armed whenever the step changes (so a swipe restarts the
-  // full dwell time), and cleared while held, off-screen or unmounted.
-  useEffect(() => {
-    if (!started || !inView || hovered) return undefined;
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return undefined;
-    const id = setTimeout(() => setActive((a) => (a + 1) % COUNT), STEP_MS);
-    return () => clearTimeout(id);
-  }, [started, inView, hovered, active]);
-
-  const onSwipeEnd = (e) => {
-    if (swipeX.current == null) return;
-    const dx = e.changedTouches[0].clientX - swipeX.current;
-    swipeX.current = null;
-    if (Math.abs(dx) > 48) go(active + (dx < 0 ? 1 : -1));
-  };
 
   return (
     <section
@@ -150,51 +102,52 @@ export default function OrganizationHowItWorks() {
         </p>
       </div>
 
-      <div
-        ref={slotRef}
-        className="hiw-slot"
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
-      >
-        <div
-          className={`hiw-card${started ? " is-in" : ""}`}
-          role="group"
-          aria-roledescription="carousel"
-          aria-label={`How it works, step ${active + 1} of ${COUNT}`}
-          onTouchStart={(e) => {
-            swipeX.current = e.touches[0].clientX;
-          }}
-          onTouchEnd={onSwipeEnd}
-        >
-          {STEPS.map((step, i) => (
-            <article
-              key={step.screen}
-              className={`hiw-scene${started && i === active ? " is-active" : ""}`}
+      {/* Tall track → sticky pin → card. The pin holds the card
+          in place while the steps change on scroll. */}
+      <div ref={trackRef} className="hiw-track" style={{ "--hiw-steps": COUNT }}>
+        <div className="hiw-pin">
+          <div className="hiw-slot">
+            <div
+              className={`hiw-card${started ? " is-in" : ""}`}
               role="group"
-              aria-roledescription="slide"
-              aria-label={`${i + 1} of ${COUNT}`}
-              aria-hidden={i !== active}
-              style={{ "--ix": step.ix, "--ar": step.ar, "--dir": step.dir }}
+              aria-roledescription="carousel"
+              aria-label={`How it works, step ${active + 1} of ${COUNT}`}
             >
-              <div className="hiw-info">
-                <div className="hiw-ico">
-                  <img src={step.icon} alt="" width="72" height="72" aria-hidden="true" />
-                </div>
-                <h3>
-                  {step.lines.map((line) => (
-                    <span key={line} className="hiw-ln">
-                      <span>{line}</span>
-                    </span>
-                  ))}
-                </h3>
-              </div>
-              <div className="hiw-frame" style={step.framePos}>
-                <div className="hiw-screen" style={step.screenPos}>
-                  <img src={step.screen} alt={step.screenAlt} decoding="async" />
-                </div>
-              </div>
-            </article>
-          ))}
+              {STEPS.map((step, i) => (
+                <article
+                  key={step.screen}
+                  className={`hiw-scene${started && i === active ? " is-active" : ""}`}
+                  role="group"
+                  aria-roledescription="slide"
+                  aria-label={`${i + 1} of ${COUNT}`}
+                  aria-hidden={i !== active}
+                  style={{
+                    "--ix": step.ix,
+                    "--ar": step.ar,
+                    "--dir": step.dir,
+                  }}
+                >
+                  <div className="hiw-info">
+                    <div className="hiw-ico">
+                      <img src={step.icon} alt="" width="72" height="72" aria-hidden="true" />
+                    </div>
+                    <h3>
+                      {step.lines.map((line) => (
+                        <span key={line} className="hiw-ln">
+                          <span>{line}</span>
+                        </span>
+                      ))}
+                    </h3>
+                  </div>
+                  <div className="hiw-frame" style={step.framePos}>
+                    <div className="hiw-screen" style={step.screenPos}>
+                      <img src={step.screen} alt={step.screenAlt} decoding="async" />
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
 
