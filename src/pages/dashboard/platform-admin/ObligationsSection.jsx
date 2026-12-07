@@ -22,7 +22,10 @@ import {
   TableFooter,
 } from "./SharedUI";
 
-// Admin lists accept this subset of the full obligation lifecycle statuses.
+// GET /admin/obligations returns -- and accepts as a status filter -- only
+// these five ObligationStatus values (glass-backend #120). The others in the
+// enum (PENDING, PARTIAL, FAILED, REFUNDED) are rejected with HTTP 400, so
+// offering them here only produced an error. Rows can't carry them either.
 const STATUS_OPTIONS = [
   { value: "ALL", label: "All statuses" },
   { value: "DUE", label: "Due" },

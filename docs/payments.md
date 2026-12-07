@@ -35,28 +35,17 @@ A payment plan's terms (`amountMode`, `visibility`, `audience`, `memberIds`) are
 - `audience: GROUP` is **not** offered: it needs the community-groups endpoints, which this app has no surface for, and the backend rejects a GROUP audience with no `groupIds`.
 - `shapePlan` in `usePaymentPlans` passes all four through; the edit modal hydrates from them. Omitting a field on PATCH leaves the stored value alone, so the modal re-sends the current terms on every save.
 
-## Community member payment statistics
+### Plan lifecycle: end, delete, and the removed archive
 
-Member list rows (`GET /communities/{communityIdentifier}/members`) and single-member
-responses include all six fields in `stats`; no opt-in flag is required. The Members
-table uses `totalObligationPaymentLinkCount` for Plans and displays
-`paidObligationPaymentLinkCount/totalObligationPaymentLinkCount Paid`, including
-`0/0 Paid` for explicit zeros. Missing statistics render as unavailable, never zero.
+glass-backend #120 (merged 2026-11-18, `BREAKING CHANGE`) removed payment-link **archive**. What replaced it, and how the dashboard maps onto it:
 
-These counts group recurring cycles by payment link. A link qualifies as paid when
-it has PAID or WAIVED obligations and no DUE/OVERDUE cycle. Total includes links
-with DUE, OVERDUE, PAID or WAIVED obligations; CANCELLED-only links are excluded.
-The obligation counts retain history across link statuses and billing exemption.
-`activePaymentLinkCount` instead counts currently targeted ACTIVE plans for active,
-non-exempt members, even without obligations, and is not this table's denominator.
+- **Drafts can be deleted, permanently.** `DELETE /communities/{id}/payment-links/{id}` (`deletePaymentLink` → `usePaymentPlans().deleteDraft`) only accepts a `DRAFT` with no payment or billing history; any other status, or a draft with history, is a 400. `PlanOverflowMenu` offers **Delete Draft** (with a confirmation) on drafts only and lets the backend's message explain the history case.
+- **Live plans end with expire.** `ACTIVE`/`PAUSED` plans keep **End Plan** (`PATCH …/expire`), which now also cancels the plan's open obligations asynchronously.
+- **`ARCHIVED` is gone; `DELETED` is terminal.** Every archived link was migrated to `DELETED`. The status enum is now `DRAFT`, `ACTIVATING`, `ACTIVE`, `ACTIVATION_FAILED`, `PAUSED`, `EXPIRED`, `DELETED`. A `DELETED` plan can't be updated, so its menu offers neither Edit nor Duplicate; it shows as "Inactive", as archived plans did.
+- **Metrics are always included.** The `includeMetrics` query option was removed from the payment-link list endpoints; per-link metrics come back by default.
+- **Admin obligations filter on five statuses.** `GET /admin/obligations` returns and filters only `DUE`, `PAID`, `OVERDUE`, `WAIVED` and `CANCELLED`; any other `status` value is a 400.
 
-The hook retains financial lists for plan filtering, history and last-payment dates,
-not aggregate counts. Member mutations refresh list/detail caches together; payment-plan
-mutations also invalidate both member caches. Existing asynchronous cancellation can
-briefly leave pending statistics visible until the backend finishes processing.
-
-Contract: [Community Member Payment Statistics — Frontend Guide](https://app.notion.com/p/41a9a22eb2a981bdbfd4c0a5f7351219),
-updated 2026-11-18.
+`npm run audit:endpoints -- --strict` caught only the first of these (a removed route). Status values and query options are invisible to it, so a backend `BREAKING CHANGE` note is worth reading in full, not just until CI goes green.
 
 ## Platform-admin amount units and community commissions
 

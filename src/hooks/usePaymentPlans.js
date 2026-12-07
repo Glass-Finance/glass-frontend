@@ -72,11 +72,19 @@ export function usePaymentPlans(communityId) {
   const enabled = !!communityId;
 
   const query = useQuery({
-    // Shaped plan summaries must stay separate from useMemberPaymentLinks,
-    // whose cache holds raw member-targeted PaymentLink records.
+    // "plans" discriminator: this hook and useMembersWithPayments both read
+    // GET .../payment-links for the same community, but they are not the same
+    // resource in the cache — this one maps the response through shapePlan (plan/summary objects for the Payments table
+    // and dashboard cards), while useMembersWithPayments caches the raw
+    // PaymentLink list under ["community", id, "payment-links"] and only reads
+    // id/status off it. Sharing one key meant whichever queryFn fetched first
+    // decided the shape for both, so plan consumers could be handed raw links
+    // (no name/amountCollected/paidCount) and vice versa.
     queryKey: ["community", communityId, "payment-links", "plans"],
     queryFn: async () => {
-      // Admin payment-link lists always include metrics; there is no opt-in flag.
+      // Per-item metrics (amountCollected/expectedAmount for the dashboard
+      // cards) come back by default: glass-backend #120 removed the old
+      // includeMetrics option and made metrics unconditional.
       const res = await getCommunityPaymentLinks(communityId);
       return unwrapList(res).map(shapePlan);
     },
@@ -132,13 +140,13 @@ export function usePaymentPlans(communityId) {
     onSuccess: () => refreshCommunityBilling(queryClient, communityId),
     meta: { successMessage: "Payment plan expired" },
   });
-  const remove = useMutation({
+  // Draft-only, permanent (replaces the removed archive -- see
+  // api/payments.js). A draft with payment/billing history is rejected by the
+  // backend with a 400 whose message the global mutation toast surfaces.
+  const deleteDraft = useMutation({
     mutationFn: (paymentLinkId) => deletePaymentLink(communityId, paymentLinkId),
     onSuccess: invalidate,
-    // Keep the mutation pending until refreshed state arrives before retrying
-    // a stale draft. Eligibility and billing history are server-authoritative.
-    onError: (error) => (error?.response?.status === 409 ? invalidate() : undefined),
-    meta: { successMessage: "Payment plan deleted" },
+    meta: { successMessage: "Draft plan deleted" },
   });
   // DuplicatePaymentLinkRequest (confirmed via Swagger) takes title, slug,
   // description, startAt/dueAt/expireAt, and an optional recurringPlan
@@ -165,7 +173,7 @@ export function usePaymentPlans(communityId) {
     pause,
     resume,
     expire,
-    delete: remove,
+    deleteDraft,
     duplicate,
   };
 }

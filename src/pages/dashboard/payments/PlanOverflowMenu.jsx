@@ -24,11 +24,14 @@ export default function PlanOverflowMenu({ plan, planPlans, onEdit, onViewMember
   const [open, setOpen] = useState(false);
   const [confirmingEnd, setConfirmingEnd] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
-  const { canDelete } = usePaymentPlanAccess();
   const status = plan.status;
   const isActive = status === "ACTIVE";
   const isPaused = status === "PAUSED";
   const isDraft = status === "DRAFT";
+  // DELETED is terminal (and is what legacy ARCHIVED plans became in
+  // glass-backend #120): the backend rejects updates to it, so it gets
+  // neither Edit nor Duplicate -- the same rule archived plans had.
+  const isDeleted = status === "DELETED";
   const close = () => setOpen(false);
 
   return (
@@ -46,14 +49,16 @@ export default function PlanOverflowMenu({ plan, planPlans, onEdit, onViewMember
         <>
           <div className="fixed inset-0 z-10" onClick={close} />
           <div className="absolute right-0 top-full mt-1 bg-white rounded-xl border border-surface-container-border shadow-xl z-20 overflow-hidden min-w-[180px] py-1">
-            <MenuItem
-              icon={<Pencil size={13} />}
-              label="Edit Plan"
-              onClick={() => {
-                onEdit(plan);
-                close();
-              }}
-            />
+            {!isDeleted && (
+              <MenuItem
+                icon={<Pencil size={13} />}
+                label="Edit Plan"
+                onClick={() => {
+                  onEdit(plan);
+                  close();
+                }}
+              />
+            )}
             {/* On-demand reminders have no backend route yet (the
                 plan-level reminderFrequency/reminderChannels cadence on
                 create/update does). Kept visible but inert, matching the
@@ -116,19 +121,27 @@ export default function PlanOverflowMenu({ plan, planPlans, onEdit, onViewMember
                     close();
                   }}
                 />
-              </>
-            )}
-            {isDraft && canDelete && (
-              <>
-                <div className="h-px bg-gray-100 my-1" />
+                {/* Drafts only: the backend's DELETE is draft-only and
+                    permanent. Live plans stop via End Plan (expire) above. */}
                 <MenuItem
                   icon={<Trash2 size={13} />}
-                  label="Delete"
+                  label="Delete Draft"
                   danger
                   disabled={planPlans.delete.isPending}
                   onClick={() => {
-                    planPlans.delete.reset();
                     setConfirmingDelete(true);
+                    close();
+                  }}
+                />
+              </>
+            )}
+            {!isDeleted && (
+              <>
+                <div className="h-px bg-gray-100 my-1" />
+                <MenuItem
+                  label="Duplicate"
+                  onClick={() => {
+                    onDuplicate(plan);
                     close();
                   }}
                 />
@@ -162,19 +175,17 @@ export default function PlanOverflowMenu({ plan, planPlans, onEdit, onViewMember
         />
       )}
 
-      {confirmingDelete && isDraft && canDelete && (
+      {confirmingDelete && (
         <ConfirmDialog
-          title="Delete Plan"
+          title="Delete Draft"
           subtitle={plan.name}
-          description="This permanently deletes this draft payment plan. This cannot be undone. Plans with payment or billing history cannot be deleted."
-          confirmLabel="Delete"
+          description="This permanently deletes the draft plan. It can't be undone."
+          confirmLabel="Delete Draft"
           confirmingLabel="Deleting…"
-          confirming={planPlans.delete.isPending}
-          confirmDisabled={planPlans.delete.isPending}
-          error={planPlans.delete.error ? getErrorMessage(planPlans.delete.error) : ""}
+          confirming={planPlans.deleteDraft.isPending}
           onClose={() => setConfirmingDelete(false)}
           onConfirm={() =>
-            planPlans.delete.mutate(plan.id, { onSuccess: () => setConfirmingDelete(false) })
+            planPlans.deleteDraft.mutate(plan.id, { onSuccess: () => setConfirmingDelete(false) })
           }
         />
       )}

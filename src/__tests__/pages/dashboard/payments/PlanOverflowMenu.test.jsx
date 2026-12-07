@@ -9,10 +9,10 @@ beforeEach(() => usePaymentPlanAccess.mockReturnValue({ canDelete: true }));
 afterEach(cleanup);
 
 // planPlans only needs whichever mutation the rendered status path can
-// reach -- these two (delete/expire) are what every status exercises here.
+// reach -- deleteDraft/expire are what the destructive paths exercise here.
 function makePlanPlans() {
   return {
-    delete: { mutate: vi.fn(), reset: vi.fn(), isPending: false, error: null },
+    deleteDraft: { mutate: vi.fn(), isPending: false },
     expire: { mutate: vi.fn(), isPending: false },
     pause: { mutate: vi.fn(), isPending: false },
     resume: { mutate: vi.fn(), isPending: false },
@@ -40,30 +40,29 @@ function openMenu() {
   fireEvent.click(screen.getByRole("button"));
 }
 
-describe("PlanOverflowMenu — Delete", () => {
-  it("does not delete immediately -- clicking Delete only opens a confirmation", () => {
+// glass-backend #120 replaced archive with a draft-only, permanent DELETE.
+describe("PlanOverflowMenu — Delete Draft", () => {
+  it("does not delete immediately -- clicking Delete Draft only opens a confirmation", () => {
     const { planPlans } = renderMenu({ status: "DRAFT" });
     openMenu();
 
-    fireEvent.click(screen.getByText("Delete"));
+    fireEvent.click(screen.getByRole("button", { name: "Delete Draft" }));
 
-    expect(planPlans.delete.mutate).not.toHaveBeenCalled();
-    expect(screen.getByText("Delete Plan")).toBeTruthy();
-    expect(screen.getByText(/permanently deletes this draft/i)).toBeTruthy();
+    expect(planPlans.deleteDraft.mutate).not.toHaveBeenCalled();
+    expect(screen.getByText(/permanently deletes the draft/i)).toBeTruthy();
   });
 
-  it("deletes the plan only after the confirmation dialog is confirmed", () => {
+  it("deletes the draft only after the confirmation dialog is confirmed", () => {
     const { plan, planPlans } = renderMenu({ status: "DRAFT" });
     openMenu();
-    fireEvent.click(screen.getByText("Delete"));
+    fireEvent.click(screen.getByRole("button", { name: "Delete Draft" }));
 
-    // Two "Delete"-labelled controls exist now: the confirm dialog's
-    // button is the last one rendered.
-    const deleteButtons = screen.getAllByText("Delete");
-    fireEvent.click(deleteButtons[deleteButtons.length - 1]);
+    // The dialog's title and its confirm button share the label; the
+    // confirm button is the only *button* named that once the menu closed.
+    fireEvent.click(screen.getByRole("button", { name: "Delete Draft" }));
 
-    expect(planPlans.delete.mutate).toHaveBeenCalledTimes(1);
-    expect(planPlans.delete.mutate).toHaveBeenCalledWith(
+    expect(planPlans.deleteDraft.mutate).toHaveBeenCalledTimes(1);
+    expect(planPlans.deleteDraft.mutate).toHaveBeenCalledWith(
       plan.id,
       expect.objectContaining({ onSuccess: expect.any(Function) }),
     );
@@ -72,19 +71,42 @@ describe("PlanOverflowMenu — Delete", () => {
   it("backing out of the confirmation via Cancel never deletes", () => {
     const { planPlans } = renderMenu({ status: "DRAFT" });
     openMenu();
-    fireEvent.click(screen.getByText("Delete"));
+    fireEvent.click(screen.getByRole("button", { name: "Delete Draft" }));
 
     fireEvent.click(screen.getByText("Cancel"));
 
-    expect(planPlans.delete.mutate).not.toHaveBeenCalled();
-    expect(screen.queryByText("Delete Plan")).toBeNull();
+    expect(planPlans.deleteDraft.mutate).not.toHaveBeenCalled();
+    expect(screen.queryByText(/permanently deletes the draft/i)).toBeNull();
   });
 
-  it("is not offered once a plan is already deleted", () => {
+  it.each(["ACTIVE", "PAUSED", "EXPIRED", "DELETED"])(
+    "is not offered on a %s plan -- the backend only deletes drafts",
+    (status) => {
+      renderMenu({ status });
+      openMenu();
+
+      expect(screen.queryByRole("button", { name: "Delete Draft" })).toBeNull();
+      expect(screen.queryByText("Archive")).toBeNull();
+    },
+  );
+});
+
+describe("PlanOverflowMenu — deleted plans", () => {
+  it("offers neither Edit nor Duplicate on a DELETED plan (the backend rejects updates)", () => {
     renderMenu({ status: "DELETED" });
     openMenu();
 
-    expect(screen.queryByText("Delete")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Edit Plan" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Duplicate" })).toBeNull();
+    // Read-only actions stay available.
+    expect(screen.getByRole("button", { name: "View Members" })).toBeTruthy();
+  });
+
+  it("still offers Duplicate on an expired plan -- End Plan's own copy points there", () => {
+    renderMenu({ status: "EXPIRED" });
+    openMenu();
+
+    expect(screen.getByRole("button", { name: "Duplicate" })).toBeTruthy();
   });
 });
 

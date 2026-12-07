@@ -43,7 +43,7 @@ const RAW_LINKS = [
     },
   },
   {
-    id: "link-archived",
+    id: "link-deleted",
     title: "Last term's plan",
     status: "DELETED",
     amount: 1000,
@@ -134,8 +134,11 @@ describe('F2 — ["community", id, "payment-links"] cache shape', () => {
       expect(plans.result.current.plans[0].name).toBe("Dues");
       expect(plans.result.current.plans[1].name).toBe("Last term's plan");
 
-      expect(members.result.current.paymentLinks[0].title).toBe("Dues");
-      expect(members.result.current.paymentLinks[1].title).toBe("Last term's plan");
+      // ...and the member-payment consumer still derives plan coverage from
+      // the RAW list: only the ACTIVE link counts (deleted one excluded).
+      expect(members.result.current.members[0].planCount).toBe(1);
+      expect(members.result.current.members[0].totalCount).toBe(1);
+      expect(members.result.current.members[0].paidCount).toBe(0);
     },
   );
 
@@ -147,8 +150,8 @@ describe('F2 — ["community", id, "payment-links"] cache shape', () => {
     const before = getCommunityPaymentLinks.mock.calls.length;
     expect(before).toBe(2);
 
-    // What usePaymentPlans.invalidate() issues after create/update/archive.
-    await queryClient.invalidateQueries({ queryKey: PREFIX_KEY });
+    // What usePaymentPlans.invalidate() issues after create/update/deleteDraft.
+    await queryClient.invalidateQueries({ queryKey: RAW_KEY });
 
     await waitFor(() => expect(getCommunityPaymentLinks.mock.calls.length).toBe(before + 2));
     expect(queryClient.getQueryState(PLANS_KEY)).toBeDefined();
