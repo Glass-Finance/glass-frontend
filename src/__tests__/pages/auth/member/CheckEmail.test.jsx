@@ -36,6 +36,12 @@ function JoinLocation() {
   return <div data-testid="join-location">{location.pathname + location.search}</div>;
 }
 
+it("links the Glass logo to the app root", () => {
+  renderWithEmail(null);
+
+  expect(screen.getByRole("link", { name: "Glass home" }).getAttribute("href")).toBe("/");
+});
+
 describe("CheckEmail's QR target", () => {
   it("includes the email as a query param when one was passed in router state", () => {
     renderWithEmail("sulaimon@example.com");

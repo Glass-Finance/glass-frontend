@@ -115,6 +115,14 @@ afterEach(() => {
   sessionStorage.clear();
 });
 
+it("links both responsive Glass logos to the app root", () => {
+  renderSignIn();
+
+  const logos = screen.getAllByRole("link", { name: "Glass home" });
+  expect(logos).toHaveLength(2);
+  logos.forEach((logo) => expect(logo.getAttribute("href")).toBe("/"));
+});
+
 describe("SignIn password form", () => {
   it("blocks submission and flags an invalid identifier without calling login", () => {
     renderSignIn();

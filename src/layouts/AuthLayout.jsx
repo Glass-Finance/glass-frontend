@@ -1,10 +1,8 @@
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import CloudImage from "../components/common/CloudImage";
 import { cldUrl } from "../lib/cloudinary";
 
 export default function AuthLayout({ heroTitle, heroSubtitle, heroHeadline, children }) {
-  const navigate = useNavigate();
-
   return (
     <div className="h-screen w-screen flex flex-col md:flex-row overflow-hidden bg-surface-bg relative">
       {/* Background — separate mobile/desktop images (different aspect
@@ -25,9 +23,10 @@ export default function AuthLayout({ heroTitle, heroSubtitle, heroHeadline, chil
           design's mobile screens (no hero illustration/welcome text on
           small screens at all). */}
       <div className="md:hidden relative z-20 flex-shrink-0">
-        <div
-          className="flex items-center gap-2 px-6 pt-5 pb-4 cursor-pointer w-fit"
-          onClick={() => navigate("/")}
+        <Link
+          to="/"
+          aria-label="Glass home"
+          className="flex w-fit items-center gap-2 px-6 pt-5 pb-4 no-underline"
         >
           <CloudImage
             publicId="glass/Glass"
@@ -37,7 +36,7 @@ export default function AuthLayout({ heroTitle, heroSubtitle, heroHeadline, chil
             className="h-7 w-7"
           />
           <span className="text-lg font-medium text-gray-900">Glass</span>
-        </div>
+        </Link>
         <div className="h-px bg-gray-200" />
       </div>
 
@@ -62,20 +61,13 @@ export default function AuthLayout({ heroTitle, heroSubtitle, heroHeadline, chil
             draggable={false}
           />
 
-          {/* Logo — no wrapping card per design; the backdrop-blur overlay
-              this used to sit in was also a likely cause of the slow first
-              paint reported on Brave (120px backdrop-filter is expensive to
-              composite). Still clickable back to the landing page. The
-              Figma dev-mode footprint (72x62.73) read too large at 100%
-              zoom on a real screen, so sized down from that -- h-11 (44px)
-              instead. Intrinsic-aspect logo, so rendered as a responsive
-              <img> (CloudImage needs a fixed width box). */}
-          <img
-            src={cldUrl("glass/cta/ctalogo", { width: 96 })}
-            alt="Glass Logo"
-            className="absolute top-[42.5px] left-8 z-10 h-11 w-auto object-contain cursor-pointer"
-            onClick={() => navigate("/")}
-          />
+          <Link to="/" aria-label="Glass home" className="absolute top-[42.5px] left-8 z-20">
+            <img
+              src={cldUrl("glass/cta/ctalogo", { width: 96 })}
+              alt=""
+              className="h-11 w-auto object-contain"
+            />
+          </Link>
 
           {/* heroHeadline: one headline in Figma's "Headline/Large" style
               (Inter Semi Bold 32/40) wrapped at the frame's 602px text box,

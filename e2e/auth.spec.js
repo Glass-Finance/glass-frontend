@@ -6,6 +6,17 @@ import { ADMIN_PERSONA, createScenario, installNetworkMock, preparePage } from "
 // routes isPlatformAdmin first — straight to /dashboard/admin-panel.
 const PASSWORD = "CorrectHorseBattery1!";
 
+test("the sign-in logo opens the app root", async ({ page }) => {
+  await installNetworkMock(page, createScenario());
+  await page.route("**/glass/cta/ctalogo", (route) =>
+    route.fulfill({ path: "public/Glass.webp", contentType: "image/webp" }),
+  );
+
+  await page.goto("/sign-in");
+  await page.getByRole("link", { name: "Glass home" }).click({ timeout: 5000 });
+  await expect(page).toHaveURL("/");
+});
+
 test("signs in and lands in the platform admin shell", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop-chromium", "admin shell is desktop");
   const scenario = createScenario();
