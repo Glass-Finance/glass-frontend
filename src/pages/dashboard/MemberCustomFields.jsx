@@ -230,14 +230,17 @@ export default function MemberCustomFields({
                   className={INPUT}
                 />
               )}
-              <button
+              <Button
                 type="button"
+                variant="outline-neutral"
+                size="icon-md"
+                fullWidth={false}
                 aria-label={`Remove ${row.key.trim() || "field"}`}
                 onClick={() => setRows((prev) => prev.filter((r) => r.id !== row.id))}
-                className="w-9 h-9 flex items-center justify-center rounded-sm border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 cursor-pointer"
+                className="!h-9 !w-9 border-gray-200 text-gray-500 hover:bg-gray-50"
               >
                 <X size={13} />
-              </button>
+              </Button>
             </div>
           ))}
 

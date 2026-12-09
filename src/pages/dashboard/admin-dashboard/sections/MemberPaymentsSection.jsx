@@ -6,7 +6,6 @@ import {
   ChevronLeft,
   ChevronRight,
   MoreHorizontal,
-  Plus,
   X,
 } from "lucide-react";
 import FilterIcon from "../../../../assets/dashboard/filter.svg";
@@ -38,7 +37,6 @@ export default function MemberPaymentsSection({
   onToggleSort,
   onExport,
   isExporting,
-  communityId,
   resolveMemberName,
   community,
   onRowClick,
