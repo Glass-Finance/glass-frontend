@@ -1,4 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { refreshCommunityBilling } from "./refreshCommunityBilling";
 import {
   getCommunityPaymentLinks,
   createPaymentLink,
@@ -93,12 +94,13 @@ export function usePaymentPlans(communityId) {
     refetchOnMount: "always",
   });
 
-  // Deliberately left as the payment-links PREFIX, not the "plans" key: it now
-  // has to reach this hook's ["…", "payment-links", "plans"] entry *and* keep
-  // covering the raw member-payment list plus ["…", "member", memberId] under
-  // the same prefix — exactly the set it invalidated before the split.
+  // Refresh raw/shaped links and both list/detail member statistics after
+  // mutations affecting link status or audience.
   function invalidate() {
-    queryClient.invalidateQueries({ queryKey: ["community", communityId, "payment-links"] });
+    return Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["community", communityId, "payment-links"] }),
+      queryClient.invalidateQueries({ queryKey: ["community", communityId, "members"] }),
+    ]);
   }
 
   // silentError: true on create/update/duplicate -- Payments.jsx
@@ -135,7 +137,7 @@ export function usePaymentPlans(communityId) {
   });
   const expire = useMutation({
     mutationFn: (paymentLinkId) => expirePaymentLink(communityId, paymentLinkId),
-    onSuccess: invalidate,
+    onSuccess: () => refreshCommunityBilling(queryClient, communityId),
     meta: { successMessage: "Payment plan expired" },
   });
   // Draft-only, permanent (replaces the removed archive -- see

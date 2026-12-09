@@ -635,7 +635,7 @@ export default function Profile() {
                 variant="primary"
                 size="sm"
                 fullWidth={false}
-                className="w-full md:w-auto md:text-[8px]"
+                className="w-full md:w-auto md:text-[16px]"
               >
                 {saved ? "Saved!" : updateProfile.isPending ? "Saving…" : "Save Changes"}
               </Button>

@@ -11,12 +11,8 @@ import { toPascalCaseName } from "../../utils/format";
 // identity (email etc.) is (re)pushed AFTER every reset — a reset wipes
 // session data, so pushing before it would silently lose the identity.
 //
-// The Crisp dashboard carries a Glass logo as the website avatar. Crisp
-// re-injects it into the widget on every repaint (chat open/close toggles
-// the launcher), so CSS alone always reverts — the observer below strips
-// the avatar from the DOM wherever it appears, making the custom launcher
-// glyph the only icon that ever renders. Scoped to #crisp-chatbox: the
-// logo must go from the widget entirely, nothing outside it is touched.
+// Crisp can re-inject the dashboard's Glass website avatar on repaint.
+// Strip that avatar inside the chatbox so Crisp's own icons can show.
 const WEBSITE_AVATAR_MARK = "/avatar/website/";
 
 function isWebsiteAvatarUrl(url) {

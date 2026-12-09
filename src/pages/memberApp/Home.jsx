@@ -319,7 +319,7 @@ export default function Home() {
               onRefresh={refresh}
             />
 
-            <div className="mx-4 mt-4 bg-surface-container rounded-lg px-4 pt-4 pb-1 border border-surface-container-border md:mx-0 md:mt-0 lg:order-3 lg:rounded-md lg:border lg:bg-white lg:px-6 lg:pt-5 lg:pb-4">
+            <div className="mx-4 mt-4 bg-surface-container rounded-sm px-4 pt-4 pb-1 border border-surface-container-border md:mx-0 md:mt-0 lg:order-3 lg:rounded-sm lg:border lg:bg-white lg:px-6 lg:pt-5 lg:pb-4">
               <div className="flex items-center justify-between mb-1">
                 <div className="flex items-center gap-1.5">
                   <span className="text-sm font-normal text-ink lg:hidden">Upcoming Payments</span>
@@ -356,7 +356,7 @@ export default function Home() {
               )}
             </div>
 
-            <div className="mx-4 mt-4 bg-surface-container rounded-lg px-4 pt-4 pb-1 border border-surface-container-border md:mx-0 md:mt-0 lg:order-4 lg:rounded-md lg:border lg:bg-white lg:px-6 lg:pt-5 lg:pb-4">
+            <div className="mx-4 mt-4 bg-surface-container rounded-sm px-4 pt-4 pb-1 border border-surface-container-border md:mx-0 md:mt-0 lg:order-4 lg:rounded-sm lg:border lg:bg-white lg:px-6 lg:pt-5 lg:pb-4">
               <div className="flex items-center justify-between mb-1 lg:mb-3">
                 <span className="text-sm font-normal text-ink lg:text-[15px] lg:font-semibold">
                   Payment History

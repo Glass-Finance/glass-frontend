@@ -112,7 +112,7 @@ export default function AutoPay() {
         {allPlans.length > 0 && (
           <p className="text-[14px] font-medium text-black/60 mt-0 mx-1 mb-2">Active Plans</p>
         )}
-        <div className="rounded-xl bg-surface-container border border-black/10 overflow-hidden">
+        <div className="rounded-sm bg-surface-container border border-black/10 overflow-hidden">
           {isLoading ? (
             <AutoPayRowsSkeleton />
           ) : allPlans.length === 0 ? (
@@ -163,7 +163,7 @@ export default function AutoPay() {
           )}
         </div>
 
-        <div className="flex items-start gap-2 mt-3.5 py-3 px-3.5 rounded-[10px] bg-brand-mist">
+        <div className="flex items-start gap-2 mt-3.5 py-3 px-3.5 rounded-sm bg-brand-mist">
           <div className="w-4 h-4 rounded-full border border-brand flex items-center justify-center flex-shrink-0 mt-px">
             <span className="text-[9px] font-bold text-brand">i</span>
           </div>

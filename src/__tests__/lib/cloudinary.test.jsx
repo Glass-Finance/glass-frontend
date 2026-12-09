@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import process from "node:process";
 import { render, screen } from "@testing-library/react";
-import { cldUrl, cldSrcSet, widthsFor } from "../../lib/cloudinary";
+import { cldUrl, cldSrcSet, cldVideoUrl, widthsFor } from "../../lib/cloudinary";
 import CloudImage from "../../components/common/CloudImage";
 import CloudAspectImage from "../../components/common/CloudAspectImage";
 
@@ -55,6 +55,22 @@ describe("cldSrcSet", () => {
     expect(entries).toHaveLength(3);
     expect(entries[1]).toBe(
       `https://res.cloudinary.com/${CLOUD}/image/upload/f_auto,q_auto,c_limit,w_800/glass/hero/hero 800w`,
+    );
+  });
+});
+
+describe("cldVideoUrl", () => {
+  it("builds a webm video URL by default", () => {
+    expect(cldVideoUrl("glass/hero/dashboard-animation")).toBe(
+      `https://res.cloudinary.com/${CLOUD}/video/upload/f_webm,q_auto/glass/hero/dashboard-animation`,
+    );
+  });
+
+  it("applies format, width, and quality", () => {
+    expect(
+      cldVideoUrl("glass/hero/dashboard-animation", { format: "mp4", width: 1010, quality: 80 }),
+    ).toBe(
+      `https://res.cloudinary.com/${CLOUD}/video/upload/f_mp4,q_80,w_1010/glass/hero/dashboard-animation`,
     );
   });
 });

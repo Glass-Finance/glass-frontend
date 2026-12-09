@@ -51,12 +51,29 @@ const SHARED_ROOTS = [
   join("src", "components", "legal"),
   join("src", "components", "ui"),
   join("src", "components", "common"),
+  join("src", "components", "Navbar.jsx"),
+  join("src", "components", "Footer.jsx"),
+  join("src", "components", "WhyGlass.jsx"),
+  join("src", "components", "UseCases.jsx"),
+  join("src", "components", "Security.jsx"),
+  join("src", "components", "SecurityCards.jsx"),
   join("src", "pages", "legal"),
   join("src", "lib"),
   join("src", "utils"),
+  join("src", "assets", "hero"),
+  join("src", "assets", "problem"),
+  join("src", "assets", "solution"),
+  join("src", "assets", "Glass.webp"),
+  join("public", "hiw"),
+  join("public", "profile-2.svg"),
   "vercel.json",
   "eslint.config.js",
   ".prettierrc",
+];
+
+const SHARED_FILE_PAIRS = [
+  [join("src", "pages", "index.jsx"), join("src", "pages", "OrganizationsHome.jsx")],
+  [join("src", "pages", "MembersHome.jsx"), join("src", "pages", "MembersHome.jsx")],
 ];
 
 // Files that legitimately differ, and why the difference is permanent.
@@ -110,23 +127,72 @@ const INTENTIONALLY_DIVERGENT = {
     "goToApp() (with an isRedirecting flag for the gap before the browser leaves), the app " +
     "navigates in-app to /member/join.",
 
-  "src/components/members/MembersHero.jsx":
-    "Hero media differs: the marketing site runs its own PhoneHeroDemo; the app renders " +
-    "CloudAspectImage and branches on mobileRequiredPath(). The goToApp vs navigate split " +
-    "matches MembersCTA.jsx.",
-
   "src/components/members/MembersHowItWorks.jsx":
-    "Different step component per repo: this repo renders howItWorks/HowItWorksSection, the " +
-    "marketing site renders members/MembersHowItWorksSection. Same slot, two components.",
+    "Same v1 section component, different CTA target: the app keeps member registration at " +
+    "/member/join; the marketing site uses goToApp('/sign-up'). Visual output is identical.",
 
-  "src/components/organizations/GetStarted.jsx":
-    "Same split as MembersHowItWorks.jsx: organizations/OrganizationHowItWorks in the marketing " +
-    "site vs the shared howItWorks/HowItWorksSection here. The goToApp vs navigate difference " +
-    "matches MembersCTA.jsx.",
+  "src/components/members/MembersHowItWorksSection.jsx":
+    "The app accepts onCtaClick to keep member registration at /member/join and seeds the " +
+    "no-IntersectionObserver branch from initial state; v1 hardcodes goToApp('/sign-up') and " +
+    "calls setState inside the effect. Rendered output is identical.",
 
-  "src/components/organizations/Hero.jsx":
-    "Forced by file layout: Reveal.jsx lives at components/Reveal.jsx in the marketing site but " +
-    "components/organizations/Reveal.jsx here, so the import path must differ.",
+  "src/components/members/MembersProblem.jsx":
+    "Alt wording only: v1 says 'Photo gallery full of screenshots', which trips this repo's " +
+    "jsx-a11y/img-redundant-alt rule. The image and animation are unchanged.",
+
+  "src/components/organizations/OrganizationHowItWorks.jsx":
+    "The app formats v1's no-IntersectionObserver fallback and seeds it from initial state; " +
+    "v1 has unformatted inline setState calls that fail format:check and set-state-in-effect " +
+    "here. Behaviour and rendered output are identical.",
+
+  "src/components/organizations/ProblemSection.jsx":
+    "v1 keeps unused Clock3/Eye imports for a commented-out callout block; the app removes them " +
+    "because no-unused-vars is error-level here. Rendered output is identical.",
+
+  "src/components/Navbar.jsx":
+    "v1 imports ChevronDown without using it; the app removes it because no-unused-vars is " +
+    "error-level here. Rendered output is identical.",
+
+  "src/components/common/BrandedSpinner.jsx":
+    "App spinner is newer and uses CloudImage with the app's blur-free pipeline; v1's copy is the " +
+    "older plain-img variant written for its pre-migration CloudImage. Same rendered logo.",
+
+  "src/components/common/CloudImage.jsx":
+    "App CloudImage is newer: objectFit/imgRef support and no LQIP crossfade. v1's older version " +
+    "is what its own BrandedSpinner/LegalPageLayout were written against, so it stays there.",
+
+  "src/lib/cloudinary.js":
+    "App cloudinary is blur-free: its tests assert the retired blur option is inert. cldVideoUrl " +
+    "is now ported for the shared hero, so the remaining difference is the retired blur/format " +
+    "helpers that v1 still exports and the app deliberately omits.",
+
+  "src/components/ui/Button.jsx":
+    "App Button owns the dashboard design-system roles/sizes (including sm-tight/sm-tighter used " +
+    "by AddColumnModal); v1's older five-size copy would break those call sites.",
+
+  "src/components/ui/LandingCta.jsx":
+    "The app keeps its docs/design-system.md §2.2b comment; the v1 copy says DESIGN-SYSTEM.md. " +
+    "The radius prop is ported, so rendered CTAs match.",
+
+  "src/components/ui/VariableProximity.jsx":
+    "App copy keeps the explanatory comment above the rAF loop; v1 removed it. Lint and output " +
+    "are otherwise identical.",
+
+  "src/components/WhyGlass.jsx":
+    "The app normalizes v1's retired near-identical navies (#1c2b8a/#0f1d6e) to the Figma navy " +
+    "#001f6e required by docs/design-system.md. Copy and layout are otherwise identical.",
+
+  "src/components/UseCases.jsx":
+    "Same design-token normalization as WhyGlass.jsx: retired v1 navies map to #001f6e here. " +
+    "CTA placement and layout are otherwise identical.",
+
+  "src/components/SecurityCards.jsx":
+    "The app maps v1's retired #0a1a6e navy to the Figma navy #001f6e. The card animation and " +
+    "copy are otherwise identical.",
+
+  "src/components/members/PhoneHeroDemo.jsx":
+    "The app maps v1's retired #1c2b8a navy to the Figma navy #001f6e inside the phone mock. " +
+    "The screens and animation are otherwise identical.",
 };
 
 function walk(root, dir, out = []) {
@@ -217,6 +283,47 @@ for (const shared of SHARED_ROOTS) {
   }
 }
 
+for (const [v1Rel, appRel] of SHARED_FILE_PAIRS) {
+  const appPath = join(appRoot, appRel);
+  const mkPath = join(siblingRoot, v1Rel);
+  if (!existsSync(appPath) || !existsSync(mkPath)) continue;
+  compared += 1;
+  const label = appRel.split(sep).join("/");
+  if (sha256(appPath) === sha256(mkPath)) {
+    if (INTENTIONALLY_DIVERGENT[label]) {
+      listProblems.push(`${label} — listed as intentionally divergent but the files match`);
+    }
+  } else if (INTENTIONALLY_DIVERGENT[label]) {
+    allowed.push(label);
+  } else {
+    drift.push(label);
+  }
+}
+
+function legalProseRules(css) {
+  const rules = css.match(/\.legal-prose[^{}]*\{[^{}]*\}/g) ?? [];
+  return rules
+    .map((rule) =>
+      rule
+        .replace(/var\(--color-ink\)/g, "#000000")
+        .replace(/\s+/g, " ")
+        .trim(),
+    )
+    .join("\n");
+}
+
+const appCssPath = join(appRoot, "src", "index.css");
+const mkCssPath = join(siblingRoot, "src", "index.css");
+if (existsSync(appCssPath) && existsSync(mkCssPath)) {
+  compared += 1;
+  if (
+    legalProseRules(readFileSync(appCssPath, "utf8")) !==
+    legalProseRules(readFileSync(mkCssPath, "utf8"))
+  ) {
+    drift.push("src/index.css#legal-prose");
+  }
+}
+
 // An allowlist entry that names a path neither repo has is almost certainly a
 // typo or a rename nobody followed up. Catch it here rather than letting it
 // rot into a no-op exemption.
@@ -272,6 +379,4 @@ if (drift.length > 0) {
   process.exit(1);
 }
 
-console.log(
-  `OK: ${compared} shared file(s) identical; ${allowed.length} allowlisted difference(s).`,
-);
+console.log(`OK: ${compared} shared file(s) checked; ${allowed.length} allowlisted difference(s).`);

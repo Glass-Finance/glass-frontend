@@ -219,7 +219,7 @@ export default function CreatePlanModal({ communityId, onClose, onCreate, creati
       className="fixed inset-0 z-70 flex items-center justify-center p-0 md:p-6 bg-surface-bg md:bg-black/20"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="bg-surface-bg w-full h-full md:h-auto md:rounded-2xl md:max-w-xl md:shadow-2xl md:max-h-[90vh] flex flex-col">
+      <div className="bg-surface-bg w-full h-full md:h-auto md:rounded-sm md:max-w-xl md:shadow-2xl md:max-h-[90vh] flex flex-col">
         {/* Figma (iPhone 16 - 74 / 77) places the 48px button at y=48. In
             px, not rem: the dashboard runs html.dashboard-compact (root font
             15px, index.css), which would otherwise render 3rem as 45px. */}

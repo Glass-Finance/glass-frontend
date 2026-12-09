@@ -9,12 +9,14 @@ import CloudImage from "../../components/common/CloudImage";
 import { useAuth } from "../../store/AuthContext";
 import { Button } from "../../components/ui/Button";
 import { MobileBackButton } from "../../components/ui/MobileBackButton";
+import { readOnboardingProgress } from "../../utils/onboardingProgress";
 
 export default function PayingMember() {
   const navigate = useNavigate();
   const location = useLocation();
   const { isAuthenticated } = useAuth();
-  const email = location.state?.email;
+  const storedProgress = readOnboardingProgress();
+  const email = location.state?.email || storedProgress?.email || "";
   const [selected, setSelected] = useState("yes");
 
   const options = [
@@ -33,9 +35,7 @@ export default function PayingMember() {
   // browser back/forward) goes straight to their dashboard instead of
   // stepping back into the middle of onboarding. This page previously had
   // no way back at all, not even to the previous step.
-  const handleBack = () => {
-    navigate(isAuthenticated ? "/dashboard/home" : "/onboarding/choose-path", { state: { email } });
-  };
+  const handleBack = () => navigate(isAuthenticated ? "/dashboard/home" : "/dashboard/home");
 
   return (
     <div className="relative min-h-screen w-full flex flex-col items-center justify-start px-4 lg:px-6 pt-12 pb-14 lg:pt-[152px] lg:[@media(max-height:800px)]:pt-[72px]! lg:[@media(max-height:800px)]:pb-4! bg-contain bg-center lg:bg-page-default">
@@ -137,24 +137,14 @@ export default function PayingMember() {
           })}
         </div>
 
-        {/* Phones: Skip and Continue share one row, Skip on the left (row-
-            reverse keeps Continue first in tab order). lg:contents hands both
-            buttons back to the column above, exactly as before. */}
-        <div className="flex flex-row-reverse items-center gap-4 w-full lg:contents">
+        {/* Phones: Continue keeps its wide tap target; lg:contents returns it
+            to the column above. */}
+        <div className="flex items-center w-full lg:contents">
           <Button
             onClick={() => go()}
             className="max-w-sm max-lg:flex-[2] max-lg:h-12 max-lg:py-3 max-lg:px-6 max-lg:text-[14px] lg:max-w-[460px] lg:h-16 lg:[@media(max-height:800px)]:h-14! lg:py-5 lg:[@media(max-height:800px)]:py-4! lg:px-10"
           >
             Continue
-          </Button>
-          <Button
-            variant="tertiary"
-            size="sm"
-            fullWidth={false}
-            onClick={() => go(true)}
-            className="max-lg:flex-1 max-lg:text-brand lg:mt-6 lg:[@media(max-height:800px)]:mt-3! lg:text-brand lg:text-[16px] lg:h-auto lg:px-0 lg:py-0 lg:hover:bg-transparent"
-          >
-            Skip
           </Button>
         </div>
         <div className="h-[env(safe-area-inset-bottom,0px)]" />

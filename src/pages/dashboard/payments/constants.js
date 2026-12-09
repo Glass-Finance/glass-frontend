@@ -20,7 +20,7 @@ export const PLAN_STATUS = {
   DELETED: {
     cls: "bg-danger-wash-2 text-danger-bright",
     dotCls: "bg-danger-bright",
-    label: "Inactive",
+    label: "Deleted",
   },
 };
 

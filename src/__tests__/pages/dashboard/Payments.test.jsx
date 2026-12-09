@@ -5,6 +5,10 @@ import Payments from "../../../pages/dashboard/Payments";
 import { usePaymentPlans } from "../../../hooks/usePaymentPlans";
 import { notifyError } from "../../../utils/errorHandler";
 
+vi.mock("../../../hooks/usePaymentPlanAccess", () => ({
+  usePaymentPlanAccess: () => ({ canDelete: true }),
+}));
+
 // Page-level behavior for the Payments dashboard: state chrome
 // (loading/empty/error), stats + tab filtering, and the wiring of every
 // plan mutation through to its modal/flash-success/notifyError outcome.

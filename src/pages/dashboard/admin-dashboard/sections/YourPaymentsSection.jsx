@@ -15,7 +15,7 @@ export default function YourPaymentsSection({
   onPayNow,
 }) {
   return (
-    <div className="bg-surface-container rounded-g-2 md:rounded-xl border border-surface-container-border p-3 md:p-5 mb-5">
+    <div className="bg-surface-container rounded-sm border border-surface-container-border p-3 md:p-5 mb-5">
       <div className="flex items-center justify-between mb-4">
         <span className="text-sm font-medium text-black">Your Payments</span>
         <div className="flex items-center gap-2">
@@ -33,7 +33,7 @@ export default function YourPaymentsSection({
               Filter <ChevronDown size={11} />
             </Button>
             {filterOpen && (
-              <div className="absolute right-0 top-full mt-1 bg-white rounded-lg border border-surface-container-border shadow-lg z-20 min-w-[110px] overflow-hidden">
+              <div className="absolute right-0 top-full mt-1 bg-white rounded-sm border border-surface-container-border shadow-lg z-20 min-w-[110px] overflow-hidden">
                 {[
                   { key: null, label: "All" },
                   { key: "unpaid", label: "Unpaid" },
@@ -88,7 +88,7 @@ export default function YourPaymentsSection({
             {rows.length === 0 ? (
               <tr>
                 <td colSpan={6} className="py-4 px-2">
-                  <div className="border-2 border-dashed border-gray-200 rounded-lg py-3 px-3 text-center">
+                  <div className="border-2 border-dashed border-gray-200 rounded-sm py-3 px-3 text-center">
                     <span className="text-xs text-gray-400">Nothing due right now</span>
                   </div>
                 </td>

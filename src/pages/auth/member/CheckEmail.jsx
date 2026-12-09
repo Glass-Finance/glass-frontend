@@ -1,4 +1,4 @@
-import { useNavigate, useLocation } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import CloudImage from "../../../components/common/CloudImage";
 import QRCodeCanvas from "../../../components/common/QRCodeCanvas";
 import { buildMobileUrl } from "../../../utils/deviceRedirect";
@@ -23,16 +23,20 @@ export default function CheckEmail() {
 
       {/* Glass logo top left */}
       <header className="px-8 py-3 flex-shrink-0">
-        <div className="flex items-center gap-2">
+        <Link
+          to="/"
+          aria-label="Glass home"
+          className="inline-flex items-center gap-2 no-underline"
+        >
           <CloudImage
             publicId="glass/Glass"
-            alt="Glass"
+            alt=""
             width={48}
             objectFit="contain"
             className="w-6 h-6"
           />
           <span className="font-medium text-gray-900 text-base font-sans">Glass</span>
-        </div>
+        </Link>
       </header>
 
       {/* Centered content */}

@@ -51,7 +51,7 @@ export default function VerifyIdentity() {
 
       <div className="px-4 flex flex-col gap-3">
         {flow.stepper && (
-          <div className="rounded-2xl border border-surface-container-border bg-white/70 backdrop-blur-xl px-4 py-3.5">
+          <div className="rounded-sm border border-surface-container-border bg-white/70 backdrop-blur-xl px-4 py-3.5">
             {flow.stepper}
           </div>
         )}

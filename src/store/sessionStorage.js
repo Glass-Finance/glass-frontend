@@ -15,6 +15,7 @@ export const SESSION_KEYS = [
   "userEmail",
   "glass_community",
   "glass_member_community",
+  "glass_cookie_session",
 ];
 
 /**
@@ -72,6 +73,7 @@ export const SESSION_TRANSIENT_KEYS = ["glass_reset_otp"];
 
 export const KEY_TOKEN = "accessToken";
 export const KEY_REFRESH_TOKEN = "refreshToken";
+export const KEY_COOKIE_SESSION = "glass_cookie_session";
 export const KEY_USER = "glass_user";
 // Monotonic session generation. Bumped on every session end (clear) and
 // every newly persisted session, so a stale async operation (e.g. an
@@ -93,6 +95,14 @@ export function getRefreshToken() {
     return localStorage.getItem(KEY_REFRESH_TOKEN);
   } catch {
     return null;
+  }
+}
+
+export function hasCookieSessionMarker() {
+  try {
+    return localStorage.getItem(KEY_COOKIE_SESSION) === "1";
+  } catch {
+    return false;
   }
 }
 
@@ -210,13 +220,14 @@ function writeSessionField(key, value) {
  * Starts a new session generation: any stale in-flight operation from a
  * previous generation must not overwrite these tokens (see client.js).
  */
-export function persistSession(authData) {
+export function persistSession(authData, cookieAuth = false) {
   if (!authData) return;
   try {
     writeSessionField(KEY_TOKEN, authData.accessToken);
     writeSessionField(KEY_REFRESH_TOKEN, authData.refreshToken);
     writeSessionField("userId", authData.userId);
     writeSessionField("userEmail", authData.email);
+    writeSessionField(KEY_COOKIE_SESSION, cookieAuth ? "1" : null);
     bumpSessionEpoch();
   } catch {
     // ignore — callers still set React state
@@ -224,11 +235,16 @@ export function persistSession(authData) {
 }
 
 /** Apply tokens from a refresh response (same dual-envelope already unwrapped by caller). */
-export function applyRefreshedTokens(data) {
-  if (!data?.accessToken) return;
+export function applyRefreshedTokens(data, cookieAuth = false) {
+  if (!data) return;
   try {
-    localStorage.setItem(KEY_TOKEN, data.accessToken);
-    if (data.refreshToken) localStorage.setItem(KEY_REFRESH_TOKEN, data.refreshToken);
+    if (cookieAuth) {
+      localStorage.removeItem(KEY_TOKEN);
+      localStorage.removeItem(KEY_REFRESH_TOKEN);
+    } else {
+      if (data.accessToken) localStorage.setItem(KEY_TOKEN, data.accessToken);
+      if (data.refreshToken) localStorage.setItem(KEY_REFRESH_TOKEN, data.refreshToken);
+    }
   } catch {
     // ignore
   }

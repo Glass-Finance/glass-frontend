@@ -39,7 +39,7 @@ export function CommunitySwitcher({
         onClick={() => setOpen((v) => !v)}
         className="flex items-center gap-[7px] min-w-0 bg-transparent border-none cursor-pointer p-0"
       >
-        <div className="w-7 h-7 rounded-md flex items-center justify-center text-white text-[11px] font-bold flex-shrink-0 overflow-hidden bg-brand-deep">
+        <div className="w-7 h-7 rounded-sm flex items-center justify-center text-white text-[11px] font-bold flex-shrink-0 overflow-hidden bg-brand-deep">
           <PulseImg
             src={communityLogo?.url}
             className="w-full h-full"
@@ -58,7 +58,7 @@ export function CommunitySwitcher({
       </button>
 
       {open && (
-        <div className="absolute left-0 top-[calc(100%+8px)] z-30 w-[280px] bg-surface-container backdrop-blur-md rounded-xl border border-surface-container-border shadow-lg py-1.5">
+        <div className="absolute left-0 top-[calc(100%+8px)] z-30 w-[280px] rounded-sm border border-surface-container-border bg-white py-1.5 shadow-lg lg:left-auto lg:right-0">
           {communities.map((c) => {
             const id = c.slug ?? c.id;
             const isActive = id === activeIdentifier;
@@ -72,7 +72,7 @@ export function CommunitySwitcher({
                 className="w-full flex items-center gap-2.5 px-3 py-2.5 text-left bg-transparent border-none cursor-pointer hover:bg-[#F7F8FB]"
               >
                 <div
-                  className={`w-6 h-6 rounded-md flex items-center justify-center text-white text-[10px] font-bold flex-shrink-0 overflow-hidden ${c.logo?.url ? "bg-transparent" : "bg-brand-deep"}`}
+                  className={`w-6 h-6 rounded-sm flex items-center justify-center text-white text-[10px] font-bold flex-shrink-0 overflow-hidden ${c.logo?.url ? "bg-transparent" : "bg-brand-deep"}`}
                 >
                   {c.logo?.url ? (
                     <img
@@ -115,10 +115,10 @@ export function HeroCard({ nextDue, totalOutstanding = 0, onPay, error, onRefres
   if (!nextDue) {
     const isError = Boolean(error);
     return (
-      <div className="relative mx-4 rounded-lg overflow-hidden bg-white md:col-span-2 md:mx-0 lg:order-2 lg:rounded-md lg:border lg:border-surface-container-border">
-        <div className="absolute inset-0 rounded-lg border-[1.5px] border-surface-container-border pointer-events-none lg:hidden" />
+      <div className="relative mx-4 rounded-sm overflow-hidden bg-white md:col-span-2 md:mx-0 lg:order-2 lg:rounded-sm lg:border lg:border-surface-container-border">
+        <div className="absolute inset-0 rounded-sm border-[1.5px] border-surface-container-border pointer-events-none lg:hidden" />
         <div
-          className={`absolute inset-0 rounded-lg border-[1.5px] pointer-events-none lg:hidden ${isError ? "border-danger" : "border-brand"}`}
+          className={`absolute inset-0 rounded-sm border-[1.5px] pointer-events-none lg:hidden ${isError ? "border-danger" : "border-brand"}`}
           style={{
             maskImage: "linear-gradient(to bottom, black 0%, black 15%, transparent 55%)",
             WebkitMaskImage: "linear-gradient(to bottom, black 0%, black 15%, transparent 55%)",
@@ -197,7 +197,7 @@ export function HeroCard({ nextDue, totalOutstanding = 0, onPay, error, onRefres
               <p className="m-0 text-sm text-ink-faint">Check your connection and try again.</p>
             ) : nextDue ? (
               <>
-                <span className="inline-flex max-w-full items-center truncate rounded-g-1 bg-brand-tint px-2.5 py-1.5 text-xs font-semibold text-brand">
+                <span className="inline-flex max-w-full items-center truncate rounded-sm bg-brand-tint px-2.5 py-1.5 text-xs font-semibold text-brand">
                   {nextDue.name} · {nextDue.type === "recurring" ? "Recurring" : "One-time"}
                 </span>
                 <p
@@ -252,11 +252,11 @@ export function HeroCard({ nextDue, totalOutstanding = 0, onPay, error, onRefres
 
   return (
     <div
-      className={`relative mx-4 rounded-lg overflow-hidden bg-white md:col-span-2 md:mx-0 lg:order-2 lg:rounded-md lg:border-[1.5px] ${isOverdue ? "lg:border-danger" : "lg:border-brand"}`}
+      className={`relative mx-4 rounded-sm overflow-hidden bg-white md:col-span-2 md:mx-0 lg:order-2 lg:rounded-sm lg:border-[1.5px] ${isOverdue ? "lg:border-danger" : "lg:border-brand"}`}
     >
-      <div className="absolute inset-0 rounded-lg border-[1.5px] border-surface-container-border pointer-events-none lg:hidden" />
+      <div className="absolute inset-0 rounded-sm border-[1.5px] border-surface-container-border pointer-events-none lg:hidden" />
       <div
-        className={`absolute inset-0 rounded-lg border-[1.5px] pointer-events-none lg:hidden ${isOverdue ? "border-danger" : "border-brand"}`}
+        className={`absolute inset-0 rounded-sm border-[1.5px] pointer-events-none lg:hidden ${isOverdue ? "border-danger" : "border-brand"}`}
         style={{
           maskImage: "linear-gradient(to bottom, black 0%, black 15%, transparent 55%)",
           WebkitMaskImage: "linear-gradient(to bottom, black 0%, black 15%, transparent 55%)",
@@ -277,7 +277,7 @@ export function HeroCard({ nextDue, totalOutstanding = 0, onPay, error, onRefres
       </div>
 
       <div className="px-5 pb-5 flex flex-col items-center lg:hidden">
-        <div className="py-1.5 px-4 rounded-lg bg-brand-mist text-brand text-xs font-normal mb-2.5">
+        <div className="py-1.5 px-4 rounded-sm bg-brand-mist text-brand text-xs font-normal mb-2.5">
           {nextDue.name}
         </div>
 
@@ -308,7 +308,7 @@ export function HeroCard({ nextDue, totalOutstanding = 0, onPay, error, onRefres
         </div>
         <div className="h-12 w-px flex-shrink-0 bg-surface-container-border" />
         <div className="min-w-0 flex-1">
-          <span className="inline-flex max-w-full items-center truncate rounded-g-1 bg-brand-tint px-2.5 py-1.5 text-xs font-semibold text-brand">
+          <span className="inline-flex max-w-full items-center truncate rounded-sm bg-brand-tint px-2.5 py-1.5 text-xs font-semibold text-brand">
             {nextDue.name} · {isRecurring ? "Recurring" : "One-time"}
           </span>
           <p
@@ -344,7 +344,7 @@ export function UpcomingRow({ payment, onPay, desktopOnly = false }) {
   return (
     <>
       <div
-        className={`py-3.5 px-3 my-4 rounded-lg bg-white flex items-center justify-between gap-3 lg:hidden ${desktopOnly ? "hidden" : ""}`}
+        className={`py-3.5 px-3 my-4 rounded-sm bg-white flex items-center justify-between gap-3 lg:hidden ${desktopOnly ? "hidden" : ""}`}
       >
         <div className="flex-1 min-w-0">
           <div className="flex items-baseline gap-0.5 mb-1.5">
@@ -366,7 +366,7 @@ export function UpcomingRow({ payment, onPay, desktopOnly = false }) {
         </div>
       </div>
 
-      <div className="my-3 hidden items-center justify-between gap-4 rounded-md bg-surface-sunken px-4 py-3.5 lg:flex">
+      <div className="my-3 hidden items-center justify-between gap-4 rounded-sm bg-surface-sunken px-4 py-3.5 lg:flex">
         <div className="min-w-0">
           <p className="mb-0.5 text-[17px] font-bold text-ink">{formatNaira(payment.amount)}</p>
           <p className="m-0 truncate text-[13px] text-ink">{payment.name}</p>
@@ -410,7 +410,7 @@ export function HistoryRow({ item, onOpen }) {
         <span className="truncate font-medium text-ink">{item.description}</span>
         <span className="text-right font-semibold text-ink">{formatNaira(item.amount)}</span>
         <span
-          className={`w-[58px] rounded-g-1 px-2 py-1 text-center text-[11px] font-semibold ${isSuccess ? "bg-success-wash text-success-strong" : "bg-danger-wash text-danger"}`}
+          className={`w-[58px] rounded-sm px-2 py-1 text-center text-[11px] font-semibold ${isSuccess ? "bg-success-wash text-success-strong" : "bg-danger-wash text-danger"}`}
         >
           {isSuccess ? "Success" : "Failed"}
         </span>
@@ -421,7 +421,7 @@ export function HistoryRow({ item, onOpen }) {
 
 export function NoCommunityState({ navigate }) {
   return (
-    <div className="flex-1 flex flex-col items-center justify-center px-6 pt-[60px] pb-20 text-center md:col-span-2 md:mx-auto md:min-h-[calc(100dvh-140px)] md:w-full md:max-w-none md:rounded-none md:border-0 md:bg-transparent md:px-10 md:py-0">
+    <div className="flex-1 flex flex-col items-center justify-center px-6 pt-[60px] pb-20 text-center md:col-span-2 md:mx-auto md:min-h-[calc(100dvh-140px)] md:w-full md:max-w-none md:rounded-sm md:border-0 md:bg-transparent md:px-10 md:py-0">
       <img
         src={noCommunityIcon}
         alt=""
@@ -457,7 +457,7 @@ export function NoCommunityState({ navigate }) {
 
 export function NothingHappeningState({ navigate }) {
   return (
-    <div className="flex-1 flex flex-col items-center justify-center px-6 pt-[60px] pb-20 text-center md:col-span-2 md:mx-auto md:min-h-[400px] md:w-full md:max-w-2xl md:rounded-2xl md:border md:border-surface-container-border md:bg-white md:px-10 md:py-10">
+    <div className="flex-1 flex flex-col items-center justify-center px-6 pt-[60px] pb-20 text-center md:col-span-2 md:mx-auto md:min-h-[400px] md:w-full md:max-w-2xl md:rounded-sm md:border md:border-surface-container-border md:bg-white md:px-10 md:py-10">
       <img
         src={noCommunityIcon}
         alt=""
@@ -490,7 +490,7 @@ export function NothingHappeningState({ navigate }) {
 
 export function PendingApprovalState({ navigate, community }) {
   return (
-    <div className="flex-1 flex flex-col items-center justify-center px-8 pt-[60px] pb-20 text-center md:col-span-2 md:mx-auto md:min-h-[400px] md:w-full md:max-w-2xl md:rounded-2xl md:border md:border-surface-container-border md:bg-white md:px-10 md:py-10">
+    <div className="flex-1 flex flex-col items-center justify-center px-8 pt-[60px] pb-20 text-center md:col-span-2 md:mx-auto md:min-h-[400px] md:w-full md:max-w-2xl md:rounded-sm md:border md:border-surface-container-border md:bg-white md:px-10 md:py-10">
       <div className="w-20 h-20 rounded-full bg-[#FFF7E0] flex items-center justify-center mb-7">
         <Clock size={36} strokeWidth={1.6} className="text-accent-gold" />
       </div>
@@ -551,7 +551,7 @@ export function ProfileNudge({ navigate, user }) {
   return (
     <button
       onClick={() => navigate("/member/verify-phone")}
-      className="w-[calc(100%-40px)] mx-5 mb-4 flex items-center gap-3 text-left bg-brand-mist rounded-2xl px-4 py-3.5 border-none cursor-pointer md:col-span-2 md:mx-0 md:mb-0 md:w-full"
+      className="w-[calc(100%-40px)] mx-5 mb-4 flex items-center gap-3 text-left bg-brand-mist rounded-sm px-4 py-3.5 border-none cursor-pointer md:col-span-2 md:mx-0 md:mb-0 md:w-full"
     >
       <div className="flex-1 min-w-0">
         <p className="text-sm font-semibold text-brand m-0">Add Your Phone Number</p>

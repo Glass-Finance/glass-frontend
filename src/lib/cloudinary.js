@@ -69,6 +69,13 @@ export function cldSrcSet(publicId, widths, opts = {}) {
   return widths.map((w) => `${cldUrl(publicId, { ...opts, width: w })} ${w}w`).join(", ");
 }
 
+export function cldVideoUrl(publicId, opts = {}) {
+  const { format = "webm", width, quality = "auto" } = opts;
+  const parts = [`f_${format}`, `q_${quality}`];
+  if (width) parts.push(`w_${width}`);
+  return `https://res.cloudinary.com/${cloudName()}/video/upload/${parts.join(",")}/${publicId}`;
+}
+
 // Standard width buckets used to derive a responsive srcSet from a single
 // `width` (see CloudImage.jsx). Kept here so CloudImage.jsx and any tests
 // can share one source of truth.

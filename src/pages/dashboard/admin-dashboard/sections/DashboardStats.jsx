@@ -19,11 +19,11 @@ export default function DashboardStats({ stats, isLoading, error = null }) {
           // min-height 108px (not a fixed height -- a wrapped label like
           // "Overdue Members" shouldn't clip or force the card taller than
           // its siblings), 12/16 padding on mobile against Figma's 160x108
-          // cards (node 332:19196), 8px radius, space-between so the
+          // cards (node 332:19196), 2px radius, space-between so the
           // icon+value row stays pinned to the bottom of the card instead of
           // drifting up under a short single-line label. Matches the shared
           // StatCard.jsx used by Members/Payments/MemberDetail on desktop.
-          className="min-h-[108px] flex flex-col justify-between bg-surface-container rounded-g-2 px-3 py-4 md:p-4 border border-surface-container-border"
+          className="min-h-[108px] flex flex-col justify-between bg-surface-container rounded-sm px-3 py-4 md:p-4 border border-surface-container-border"
         >
           <div className="flex items-center justify-between gap-1">
             <span className="text-xs md:text-sm text-gray-500 font-medium">{s.label}</span>

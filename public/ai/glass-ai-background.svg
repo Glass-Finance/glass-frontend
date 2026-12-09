@@ -1,0 +1,28 @@
+<svg width="599" height="480" viewBox="0 0 599 480" fill="none" xmlns="http://www.w3.org/2000/svg">
+<foreignObject x="-120" y="-120" width="839" height="720"><div xmlns="http://www.w3.org/1999/xhtml" style="backdrop-filter:blur(60px);clip-path:url(#bgblur_0_1739_77036_clip_path);height:100%;width:100%"></div></foreignObject><g filter="url(#filter0_n_1739_77036)" data-figma-bg-blur-radius="120">
+<rect width="599" height="480" rx="4" fill="url(#paint0_linear_1739_77036)" fill-opacity="0.15"/>
+</g>
+<defs>
+<filter id="filter0_n_1739_77036" x="-120" y="-120" width="839" height="720" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feTurbulence type="fractalNoise" baseFrequency="2 2" stitchTiles="stitch" numOctaves="3" result="noise" seed="9892" />
+<feColorMatrix in="noise" type="luminanceToAlpha" result="alphaNoise" />
+<feComponentTransfer in="alphaNoise" result="coloredNoise1">
+<feFuncA type="discrete" tableValues="1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 "/>
+</feComponentTransfer>
+<feComposite operator="in" in2="shape" in="coloredNoise1" result="noise1Clipped" />
+<feFlood flood-color="rgba(0, 0, 0, 0.1)" result="color1Flood" />
+<feComposite operator="in" in2="noise1Clipped" in="color1Flood" result="color1" />
+<feMerge result="effect1_noise_1739_77036">
+<feMergeNode in="shape" />
+<feMergeNode in="color1" />
+</feMerge>
+</filter>
+<clipPath id="bgblur_0_1739_77036_clip_path" transform="translate(120 120)"><rect width="599" height="480" rx="4"/>
+</clipPath><linearGradient id="paint0_linear_1739_77036" x1="5.9399e-07" y1="463.33" x2="480.799" y2="-88.026" gradientUnits="userSpaceOnUse">
+<stop stop-color="#072EAB"/>
+<stop offset="1" stop-color="#6B2FB5"/>
+</linearGradient>
+</defs>
+</svg>

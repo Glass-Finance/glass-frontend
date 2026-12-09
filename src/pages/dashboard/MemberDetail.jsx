@@ -7,14 +7,14 @@ import { useMembersWithPayments, useMemberPaymentLinks } from "../../hooks/useMe
 import { useCommunityMember, useCommunityMembers } from "../../hooks/useCommunityMembers";
 import { useCommunity } from "../../hooks/useCommunity";
 import ReceiptDownloadButton from "../../components/dashboard/ReceiptDownloadButton";
-import { SkeletonTable } from "../../components/common/SkeletonUI";
+import { Skeleton, SkeletonTable } from "../../components/common/SkeletonUI";
 import EmptyState from "../../components/common/EmptyState";
 import ConfirmDialog from "../../components/dashboard/ConfirmDialog";
 import { Button } from "../../components/ui/Button";
 import StatCard from "../../components/dashboard/StatCard";
-import { formatNaira, formatDate } from "../../utils/format";
+import MemberCustomFields from "./MemberCustomFields";
+import { formatNaira, formatDate, toTitleCase } from "../../utils/format";
 import { resolveDisplayName, resolveEmail, resolvePhone } from "../../utils/memberName";
-import { isPaidObligationStatus } from "../../utils/paymentStatus";
 
 const TABS = ["All Plans", "Payment History", "Contact Details"];
 
@@ -28,18 +28,21 @@ const memberName = (m) => resolveDisplayName(m);
 const memberEmail = (m) => resolveEmail(m);
 const memberPhone = (m) => resolvePhone(m);
 
+// Every button, tab, card and panel here uses Tailwind's rounded-sm.
+const ICON_BUTTON_BASE =
+  "w-7 h-7 rounded-sm border border-gray-200 bg-white flex items-center justify-center";
+
 function PlanCard({ plan }) {
-  const isRecurring = !!plan.recurringPlan;
-  const isPaid = isPaidObligationStatus(plan.status);
+  const isRecurring = plan.paymentType === "RECURRING" || !!plan.recurringPlan;
   return (
-    <div className="bg-surface-container rounded-md border border-surface-container-border p-4">
-      <div className="flex items-start justify-between mb-2">
-        <p className="text-sm font-medium text-black pt-0.5">{plan.paymentLink?.title ?? "Plan"}</p>
-        <span
-          className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${isPaid ? "text-success-strong bg-success-wash" : "text-danger-bright bg-danger-wash-2"}`}
-        >
-          {isPaid ? "Paid" : "Unpaid"}
-        </span>
+    <div className="bg-surface-container rounded-sm border border-surface-container-border p-4">
+      <div className="flex items-start justify-between mb-4">
+        <p className="text-md font-medium text-black pt-0.5">{plan.title ?? "Plan"}</p>
+        {plan.status && (
+          <span className="text-xs font-semibold text-gray-500">
+            {toTitleCase(plan.status.toLowerCase())}
+          </span>
+        )}
       </div>
       <div className="flex items-center gap-2 mb-3">
         <span className="text-md font-semibold text-gray-900">{formatNaira(plan.amount)}</span>
@@ -48,7 +51,7 @@ function PlanCard({ plan }) {
         </span>
       </div>
       <p className="text-xs text-gray-400">
-        Joined {formatDate(plan.cycleStart)} · Due {formatDate(plan.dueAt)}
+        Starts {formatDate(plan.startAt)} · Due {formatDate(plan.dueAt)}
       </p>
     </div>
   );
@@ -63,15 +66,18 @@ export default function MemberDetail() {
 
   const { members, isLoading } = useMembersWithPayments(communityId);
   const { data: memberDetail } = useCommunityMember(communityId, memberId);
-  const { removeMember } = useCommunityMembers(communityId);
+  const { removeMember, updateMember } = useCommunityMembers(communityId);
   const { data: community } = useCommunity(communityId);
   const member = members.find((m) => String(m.id) === String(memberId));
   usePageTitle(member ? memberName(member) : "Member");
   // Audience-aware: only the payment links that actually target this member
-  // (ALL_MEMBERS, their group, or explicit selection), unlike planCount on
-  // `member` above which assumes every active community plan applies to
-  // every member.
-  const { paymentLinks: memberPaymentLinks } = useMemberPaymentLinks(communityId, member?.id);
+  // (ALL_MEMBERS, their group, or explicit selection). Historical obligation
+  // counts on `member.stats` are independent of this list.
+  const {
+    paymentLinks: memberPaymentLinks,
+    isLoading: plansLoading,
+    error: plansError,
+  } = useMemberPaymentLinks(communityId, member?.id);
 
   function handleRemove() {
     if (!member) return;
@@ -112,40 +118,26 @@ export default function MemberDetail() {
   // used by the tabs. Missing stats mean unavailable, not zero activity.
   const stats = memberDetail?.stats;
 
-  // Distinct plans (one card per payment link, latest obligation for that
-  // link). Obligations carry the per-cycle amount/due-date/paid-status. An
-  // active link without an obligation is shown as pending until the backend
-  // creates the authoritative obligation record.
-  const obligationsByLinkId = new Map(member.obligations.map((o) => [o.paymentLink?.id, o]));
-  const syntheticPlans = memberPaymentLinks
-    .filter(
-      (link) => (link.status ?? "").toUpperCase() === "ACTIVE" && !obligationsByLinkId.has(link.id),
-    )
-    .map((link) => ({
-      id: link.id,
-      paymentLink: { id: link.id, title: link.title },
-      amount: link.amount,
-      status: undefined,
-      recurringPlan: link.recurringPlan,
-      cycleStart: link.startAt,
-      dueAt: link.dueAt,
-    }));
-  const distinctPlans = [...obligationsByLinkId.values(), ...syntheticPlans];
+  // The member-filtered links are the sole source for All Plans. Historical
+  // obligations must not add plans the backend no longer assigns to this member.
+  const billingExempt = memberDetail?.billingExempt ?? member.billingExempt;
 
   return (
     <div className="px-4 md:px-6 py-6 overflow-y-auto h-full">
-      <div className="flex flex-wrap items-start justify-between gap-3 mb-5">
+      <div className="flex flex-wrap items-start justify-between gap-3 mb-5 text-xs">
         <div>
-          <h1 className="text-lg font-bold text-black">
-            <Button
-              variant="tertiary"
-              size="sm"
-              fullWidth={false}
+          <h1 className="text-lg font-bold text-black flex items-center gap-1">
+            {/* A real <button>: the previous <div> carried Button props
+                (variant/size/fullWidth) that a div ignores, and it could not
+                be reached by keyboard. */}
+            <button
+              type="button"
               onClick={() => navigate(`/dashboard/members?community=${communityId}`)}
+              className="bg-transparent border-none p-0 text-lg font-bold text-inherit rounded-sm hover:underline"
             >
               Members
-            </Button>
-            <span className="text-gray-300 mx-1">‹</span> {memberName(member)}
+            </button>
+            <span className="text-gray-300 mx-1">›</span> {memberName(member)}
           </h1>
           <p className="text-sm text-gray-400 mt-0.5">
             A full picture of the members of your community
@@ -157,6 +149,7 @@ export default function MemberDetail() {
           fullWidth={false}
           variant="critical"
           size="sm"
+          className="!text-[11px]"
         >
           <UserMinus size={14} /> Remove Member
         </Button>
@@ -180,12 +173,12 @@ export default function MemberDetail() {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 mb-5 bg-stacked-container rounded-md p-1 w-fit">
+      <div className="flex gap-1 mb-5 bg-stacked-container rounded-sm p-1 w-fit">
         {TABS.map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
-            className={`px-5 py-2 text-[13px] rounded transition-all cursor-pointer border-none font-medium ${tab === t ? "bg-white text-gray-900 shadow-sm" : "bg-transparent text-gray-500 hover:text-gray-800"}`}
+            className={`px-5 py-2 text-[11px] rounded-sm transition-all cursor-pointer border-none font-medium ${tab === t ? "bg-white text-gray-900 shadow-sm" : "bg-transparent text-gray-500 hover:text-gray-800"}`}
           >
             {t}
           </button>
@@ -193,22 +186,32 @@ export default function MemberDetail() {
       </div>
 
       {tab === "All Plans" &&
-        (distinctPlans.length === 0 ? (
+        (plansLoading ? (
+          <div role="status" aria-label="Loading plans" aria-busy="true">
+            <Skeleton className="h-28 w-full" />
+          </div>
+        ) : plansError ? (
+          <EmptyState icon={CreditCard} title="Unable to load plans" subtitle="Please try again." />
+        ) : memberPaymentLinks.length === 0 ? (
           <EmptyState
             icon={CreditCard}
-            title="No plans assigned yet"
-            subtitle="This member isn't enrolled in any payment plans in this community yet."
+            title="No plans"
+            subtitle={
+              billingExempt
+                ? "This member is billing exempt and has no payment plans."
+                : "This member has no payment plans."
+            }
           />
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {distinctPlans.map((plan) => (
+            {memberPaymentLinks.map((plan) => (
               <PlanCard key={plan.id} plan={plan} />
             ))}
           </div>
         ))}
 
       {tab === "Payment History" && (
-        <div className="bg-surface-container rounded-xl border border-surface-container-border">
+        <div className="bg-surface-container rounded-sm border border-surface-container-border">
           <div className="flex items-center justify-between px-5 py-4">
             <span className="text-sm font-medium text-black">Member Payments</span>
           </div>
@@ -230,7 +233,7 @@ export default function MemberDetail() {
                 {member.transactions.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="px-5 py-4">
-                      <div className="border-2 border-dashed border-gray-200 rounded-lg py-3 px-3 text-center">
+                      <div className="border-2 border-dashed border-gray-200 rounded-sm py-3 px-3 text-center">
                         <span className="text-xs text-gray-400">
                           No payments yet — this member's payment history will show up here once
                           they make their first payment.
@@ -307,7 +310,7 @@ export default function MemberDetail() {
                                 ? "Download receipt"
                                 : "Receipts are only available for successful payments"
                             }
-                            buttonClassName={`w-7 h-7 rounded-lg border border-gray-200 bg-white flex items-center justify-center ${isPaid ? "text-gray-500 hover:bg-gray-50 cursor-pointer" : "text-gray-300 cursor-not-allowed"}`}
+                            buttonClassName={`${ICON_BUTTON_BASE} ${isPaid ? "text-gray-500 hover:bg-gray-50 cursor-pointer" : "text-gray-300 cursor-not-allowed"}`}
                           />
                         </td>
                       </tr>
@@ -321,56 +324,65 @@ export default function MemberDetail() {
       )}
 
       {tab === "Contact Details" && (
-        <div className="bg-surface-container rounded-xl border border-surface-container-border">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm border-collapse">
-              <thead>
-                <tr className="border-y border-gray-100">
-                  {["Name", "Phone", "Email", "Date Joined", "Actions"].map((h) => (
-                    <th
-                      key={h}
-                      className="px-5 py-2.5 text-left text-xs font-semibold text-gray-400 whitespace-nowrap"
-                    >
-                      {h}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td className="px-5 py-3 text-sm font-semibold text-brand">
-                    {memberName(member)}
-                  </td>
-                  <td className="px-5 py-3 text-sm text-gray-600">{memberPhone(member)}</td>
-                  <td className="px-5 py-3 text-sm text-gray-600">{memberEmail(member)}</td>
-                  <td className="px-5 py-3 text-sm text-gray-500">
-                    {formatDate(member.joinedAt ?? member.createdAt)}
-                  </td>
-                  <td className="px-5 py-3">
-                    <div className="flex gap-1.5">
-                      <a
-                        href={`tel:${memberPhone(member)}`}
-                        title="Call"
-                        aria-label="Call"
-                        className="w-7 h-7 rounded-lg border border-gray-200 bg-white flex items-center justify-center text-gray-500 hover:bg-gray-50"
+        <>
+          <div className="bg-surface-container rounded-sm border border-surface-container-border">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm border-collapse">
+                <thead>
+                  <tr className="border-y border-gray-100">
+                    {["Name", "Phone", "Email", "Date Joined", "Actions"].map((h) => (
+                      <th
+                        key={h}
+                        className="px-5 py-2.5 text-left text-xs font-semibold text-gray-400 whitespace-nowrap"
                       >
-                        <Phone size={11} />
-                      </a>
-                      <a
-                        href={`mailto:${memberEmail(member)}`}
-                        title="Message"
-                        aria-label="Message"
-                        className="w-7 h-7 rounded-lg border border-gray-200 bg-white flex items-center justify-center text-gray-500 hover:bg-gray-50"
-                      >
-                        <MessageCircle size={11} />
-                      </a>
-                    </div>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td className="px-5 py-3 text-sm font-semibold text-brand">
+                      {memberName(member)}
+                    </td>
+                    <td className="px-5 py-3 text-sm text-gray-600">{memberPhone(member)}</td>
+                    <td className="px-5 py-3 text-sm text-gray-600">{memberEmail(member)}</td>
+                    <td className="px-5 py-3 text-sm text-gray-500">
+                      {formatDate(member.joinedAt ?? member.createdAt)}
+                    </td>
+                    <td className="px-5 py-3">
+                      <div className="flex gap-1.5">
+                        <a
+                          href={`tel:${memberPhone(member)}`}
+                          title="Call"
+                          aria-label="Call"
+                          className={`${ICON_BUTTON_BASE} text-gray-500 hover:bg-gray-50`}
+                        >
+                          <Phone size={11} />
+                        </a>
+                        <a
+                          href={`mailto:${memberEmail(member)}`}
+                          title="Message"
+                          aria-label="Message"
+                          className={`${ICON_BUTTON_BASE} text-gray-500 hover:bg-gray-50`}
+                        >
+                          <MessageCircle size={11} />
+                        </a>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
-        </div>
+          <MemberCustomFields
+            communityId={communityId}
+            memberId={member.id}
+            attributes={memberDetail?.customAttributes}
+            loading={!memberDetail}
+            updateMember={updateMember}
+          />
+        </>
       )}
 
       {confirmingRemove && (

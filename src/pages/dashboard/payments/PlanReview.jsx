@@ -127,7 +127,7 @@ export default function PlanReview({
 
   return (
     <div>
-      <div className="rounded-xl border border-gray-200 overflow-hidden mb-3">
+      <div className="rounded-sm border border-gray-200 overflow-hidden mb-3">
         {rows.map((row, index) => (
           <div
             key={row.label}
@@ -151,9 +151,9 @@ export default function PlanReview({
         ))}
       </div>
       {/* Phone frame: the design-system Banner/Feedback (§9.4: #ccdaff fill,
-          #002fa7 @20% stroke, r=4) with a filled brand "!" and fuller copy.
+          #002fa7 @20% stroke, r=2) with a filled brand "!" and fuller copy.
           Desktop keeps its original note. */}
-      <div className="md:hidden flex items-center gap-3 px-4 py-3 rounded-g-1 bg-brand-100 border border-brand/20">
+      <div className="md:hidden flex items-center gap-3 px-4 py-3 rounded-sm bg-brand-100 border border-brand/20">
         <span
           aria-hidden="true"
           className="w-4 h-4 rounded-full bg-brand text-white text-[10px] font-bold leading-none flex items-center justify-center flex-shrink-0"
@@ -165,7 +165,7 @@ export default function PlanReview({
           pause the plan at any time from the Payments page.
         </p>
       </div>
-      <div className="hidden md:block px-4 py-3 rounded-xl bg-blue-50 border border-blue-100 text-xs text-gray-500">
+      <div className="hidden md:block px-4 py-3 rounded-sm bg-blue-50 border border-blue-100 text-xs text-gray-500">
         Once created, assigned members will receive a notification.
       </div>
     </div>

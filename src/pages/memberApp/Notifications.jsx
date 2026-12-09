@@ -130,7 +130,7 @@ function NotificationRow({ n, onTap, onNavigate }) {
 
   return (
     <div
-      className={`flex items-start gap-2.5 relative ${target ? "cursor-pointer" : "cursor-default"} ${isRead ? "py-2.5 px-1 bg-transparent rounded-none" : "py-3.5 px-4 bg-stacked-container rounded-xl"}`}
+      className={`flex items-start gap-2.5 relative ${target ? "cursor-pointer" : "cursor-default"} ${isRead ? "py-2.5 px-1 bg-transparent rounded-sm" : "py-3.5 px-4 bg-stacked-container rounded-sm"}`}
       onClick={() => {
         if (!isRead) onTap(n.id);
         if (target) onNavigate?.(target);
@@ -160,7 +160,7 @@ function Avatar({ name, logo }) {
   const initials = (name ?? "?").trim().slice(0, 2).toUpperCase();
   return (
     <div
-      className={`w-10 h-10 rounded-[10px] text-brand-deep flex items-center justify-center text-sm font-bold flex-shrink-0 overflow-hidden ${logo?.url ? "bg-transparent border-none" : "bg-[rgba(0,31,110,0.133)] border border-[rgba(0,31,110,0.267)]"}`}
+      className={`w-10 h-10 rounded-sm text-brand-deep flex items-center justify-center text-sm font-bold flex-shrink-0 overflow-hidden ${logo?.url ? "bg-transparent border-none" : "bg-[rgba(0,31,110,0.133)] border border-[rgba(0,31,110,0.267)]"}`}
     >
       {logo?.url ? (
         <img
@@ -179,7 +179,7 @@ function Avatar({ name, logo }) {
 
 function InviteCard({ invite, onAccept, onReject, busy }) {
   return (
-    <div className="bg-white rounded-2xl p-4 border border-outline-on-surface">
+    <div className="bg-white rounded-sm p-4 border border-outline-on-surface">
       <div className="flex items-start gap-3 mb-3.5">
         <Avatar name={invite.community?.name} logo={invite.community?.logo} />
         <div className="min-w-0 flex-1">
@@ -256,7 +256,7 @@ function EmptyState({ icon: Icon, illustration, label, hint, onAction, actionLab
 function GroupedNotifications({ items, onTap, onNavigate }) {
   const groups = useMemo(() => groupByDay(items), [items]);
   return (
-    <div className="border border-surface-container-border bg-white rounded-2xl p-4 flex flex-col gap-4">
+    <div className="border border-surface-container-border bg-white rounded-sm p-4 flex flex-col gap-4">
       {[...groups.entries()].map(([label, notifs]) => (
         <div key={label}>
           <p className="text-[13px] font-semibold text-ink-strong mb-2">{label}</p>
@@ -326,12 +326,12 @@ export default function Notifications() {
           bg-stacked-container (#F3F4F6), 4px radius, 4px padding, 11px gap,
           stretched to fill the width; active tab is a plain white segment
           (no shadow, matching the toggle pattern used elsewhere). */}
-        <div className="flex items-center gap-[11px] mb-4 mx-5 p-1 bg-stacked-container rounded">
+        <div className="flex items-center gap-[11px] mb-4 mx-5 p-1 bg-stacked-container rounded-sm">
           {TABS.map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`flex-1 py-2 rounded border-none cursor-pointer text-[13px] transition-colors duration-200 ${activeTab === tab ? "bg-white font-semibold text-ink" : "bg-transparent font-normal text-ink-ghost"}`}
+              className={`flex-1 py-2 rounded-sm border-none cursor-pointer text-[13px] transition-colors duration-200 ${activeTab === tab ? "bg-white font-semibold text-ink" : "bg-transparent font-normal text-ink-ghost"}`}
             >
               {tab}
             </button>

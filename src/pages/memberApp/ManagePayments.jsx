@@ -60,7 +60,7 @@ function FilterDropdown({ value, onChange }) {
       {open && (
         <>
           <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
-          <div className="absolute left-0 bg-white rounded-[10px] shadow-[0_4px_16px_rgba(0,0,0,0.12)] z-20 min-w-[150px] overflow-hidden [top:calc(100%+6px)]">
+          <div className="absolute left-0 bg-white rounded-sm shadow-[0_4px_16px_rgba(0,0,0,0.12)] z-20 min-w-[150px] overflow-hidden [top:calc(100%+6px)]">
             {FILTER_OPTIONS.map((opt) => (
               <button
                 key={opt}
@@ -90,12 +90,12 @@ function PlanCard({ plan, auth, onToggle }) {
       : null;
 
   return (
-    <div className="border border-surface-container-border bg-white rounded-2xl overflow-hidden">
+    <div className="border border-surface-container-border bg-white rounded-sm overflow-hidden">
       {/* Main body */}
       <div className="pt-4 px-4 pb-3.5">
         {/* Row 1: logo + Recurring badge */}
         <div className="flex items-center justify-between mb-3">
-          <div className="w-11 h-11 rounded-[10px] bg-brand-glow flex items-center justify-center overflow-hidden flex-shrink-0">
+          <div className="w-11 h-11 rounded-sm bg-brand-glow flex items-center justify-center overflow-hidden flex-shrink-0">
             {plan.logo?.url ? (
               <img
                 src={plan.logo.url}

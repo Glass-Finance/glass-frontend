@@ -114,14 +114,14 @@ export default function GlassModal({
         role="dialog"
         aria-modal="true"
         aria-label={label ?? title}
-        className={`relative outline-none w-full ${appearance === "dashboard" ? "bg-white rounded-t-g-3 sm:rounded-g-3" : "bg-white rounded-t-[20px] sm:rounded-2xl"} border border-surface-container-border shadow-2xl flex flex-col overflow-hidden max-h-[92dvh] sm:max-h-[88vh] ${className}`}
+        className={`relative outline-none w-full ${appearance === "dashboard" ? "bg-white rounded-t-g-3 sm:rounded-g-3" : "bg-white rounded-t-sm sm:rounded-sm"} border border-surface-container-border shadow-2xl flex flex-col overflow-hidden max-h-[92dvh] sm:max-h-[88vh] ${className}`}
       >
         {(title || showClose) && (
           <div className={`flex-shrink-0 relative ${headerClassName}`}>
-            <div className="flex items-start justify-between gap-3 px-5 pt-4 sm:px-6">
+            <div className="flex items-start justify-between gap-3 px-5 pt-6 sm:px-6">
               <div className="min-w-0">
                 {title && (
-                  <h2 className="text-[15.5px] font-bold text-ink m-0 leading-snug">{title}</h2>
+                  <h2 className="text-[18.5px] font-bold text-ink m-0 leading-snug">{title}</h2>
                 )}
                 {subtitle && <p className="text-xs text-ink-muted mt-0.5 mb-0">{subtitle}</p>}
               </div>

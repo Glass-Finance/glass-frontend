@@ -9,11 +9,11 @@ The current Axios interceptor needs access to tokens for API requests and refres
 
 ## Decision
 
-The current implementation stores access and refresh tokens in `localStorage`, alongside a serialized user snapshot. Short-lived flow state uses `sessionStorage`. This ADR documents the implementation; it does not claim that browser storage is the preferred long-term security model.
+Bearer-token authentication remains the default and stores access and refresh tokens in `localStorage`, alongside a serialized user snapshot. Cookie authentication is implemented as an opt-in mode controlled by `VITE_COOKIE_AUTH`; it stores no access or refresh token in JavaScript storage and requires a same-origin API proxy. Both modes retain the serialized user snapshot and monotonic session epoch. Short-lived flow state uses `sessionStorage`.
 
-## Future direction
+## Rollout decision
 
-Evaluate an `HttpOnly`, `Secure`, `SameSite` refresh-token cookie and a short-lived in-memory access token with the backend team. This requires a threat model, CSRF design, migration plan, and coordinated backend changes.
+Keep cookie mode disabled until staging verifies the same-origin proxy, forwarded-origin/client-IP behavior, Secure cookie and CSRF lifecycle, refresh coordination, logout, and realtime logout behavior. The backend issues the readable CSRF cookie during successful cookie authentication; there is no separate CSRF bootstrap endpoint or documented idempotent refresh replay contract. The frontend must not automatically retry an uncertain refresh. Enabling cookie mode requires existing bearer sessions to authenticate again; there is no implicit bearer-to-cookie conversion during restore. The backend remains compatible with bearer clients during rollout.
 
 ## Addendum: CodeQL `js/clear-text-storage-of-sensitive-data` on `glass_user`
 
@@ -61,36 +61,25 @@ on some auth route, the user is asked to sign in again when the access token
 expires — loud and safe — rather than inheriting another account's session,
 which is silent and wrong.
 
-## Addendum: the backend's cookie mode has shipped; the client cannot adopt it yet
+## Addendum: gated cookie-auth implementation
 
 Added 2026-11-15.
 
-The API now supports cookie authentication: `cookieAuth: true` on the request
-that completes authentication (register, password/Google/OTP login, MFA
-completion) returns `HttpOnly` cookies instead of JSON tokens, and protected
-writes take an `X-XSRF-TOKEN` header read from the `XSRF-TOKEN` cookie. Bearer
-tokens and body-token refresh still work, but the backend's own integration
-guide calls the cookie migration **required**, not optional.
+The backend accepts `cookieAuth: true` on session-completing requests and
+returns HttpOnly authentication cookies. Successful cookie authentication
+also issues the readable `XSRF-TOKEN` cookie; cookie-authenticated writes,
+refresh, and logout require its value in `X-XSRF-TOKEN`. Because the auth and
+CSRF cookies are host-only, the frontend must use a same-origin proxy rather
+than call the API host directly.
 
-The frontend has **not** adopted it, and should not yet. Two facts decide that:
+The client has the gated implementation and Vercel/Vite proxy configuration,
+but has not been enabled in a verified deployment. The current backend
+contract has no CSRF bootstrap endpoint and does not document idempotent
+refresh replay. The client therefore uses the CSRF cookie issued during
+authentication and does not automatically retry an uncertain refresh.
 
-1. **The cookie is host-only.** No `Domain` is set, so it belongs to the API
-   host alone.
-2. **The app and the API are different hosts.** The app is served from
-   `app.glasspay.app` and calls `https://api.glasspay.app/api/v1`. A
-   host-only cookie on `api.glasspay.app` is not readable by JavaScript on
-   `app.glasspay.app`, so the CSRF header cannot be produced at all.
-
-`SameSite=Lax` does not rescue this: it makes the cookie _sendable_, but it
-does not make an API-host cookie _readable_ by a different origin. The
-backend's guide says the same thing and points at a same-origin proxy as the
-supported arrangement.
-
-Adopting `cookieAuth: true` before that arrangement exists would be worse than
-not migrating: the auth response would carry no `accessToken`, the client
-would have no bearer token and no readable CSRF cookie, and every protected
-request would 401. So the migration stays blocked on a deployment decision
-(proxy `/api` on the app's origin, or a `Domain`-scoped cookie agreed with the
-API team — and the shared web+mobile backend decision that `team-conventions`
-records), not on client code. This ADR's storage decision therefore stands
-unchanged for now.
+The feature flag remains off until the acceptance checklist in
+[`authentication.md`](../authentication.md#cookie-auth-rollout-gate) passes,
+including forwarded-IP/rate-limit behavior and cross-instance realtime
+logout. Existing bearer sessions are not silently converted; users must
+authenticate again after enabling cookie mode.

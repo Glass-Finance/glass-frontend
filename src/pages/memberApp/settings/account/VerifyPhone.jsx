@@ -160,7 +160,7 @@ export default function VerifyPhone() {
             onBack={() => goBackInApp(navigate, "/member/profile")}
           />
           <div className="px-4">
-            <div className="border border-surface-container-border bg-white rounded-2xl p-4">
+            <div className="border border-surface-container-border bg-white rounded-sm p-4">
               <label htmlFor="member-verify-phone" className="text-xs text-ink-ghost block mb-1.5">
                 Phone Number
               </label>
@@ -179,7 +179,7 @@ export default function VerifyPhone() {
             </div>
 
             {!isUpdate && (
-              <div className="flex items-start gap-2.5 mt-3.5 px-4 py-3.5 rounded-xl bg-brand-mist">
+              <div className="flex items-start gap-2.5 mt-3.5 px-4 py-3.5 rounded-sm bg-brand-mist">
                 <ShieldCheck size={18} className="text-brand flex-shrink-0 mt-0.5" />
                 <p className="text-sm text-brand leading-snug m-0">
                   Your number is only used for payment reminders and account recovery. We will never

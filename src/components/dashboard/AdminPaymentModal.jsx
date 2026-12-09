@@ -212,7 +212,7 @@ export function AdminPaymentModal({ item, onClose }) {
       className="fixed inset-0 z-70 flex items-center justify-center p-4 bg-black/20"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="w-full max-w-[560px] max-h-[90vh] overflow-y-auto rounded-lg bg-stacked-container shadow-2xl border border-surface-container-border">
+      <div className="w-full max-w-[560px] max-h-[90vh] overflow-y-auto rounded-sm bg-stacked-container shadow-2xl border border-surface-container-border">
         {/* ── Header ── */}
         <div className="flex items-center justify-between px-6 py-4">
           <span className="text-lg font-medium text-gray-900">Transaction Details</span>
@@ -228,11 +228,11 @@ export function AdminPaymentModal({ item, onClose }) {
         </div>
 
         {/* ── Community + payment method + Auto-Pay toggle ── */}
-        <div className="mx-6 rounded-lg bg-white px-4">
+        <div className="mx-6 rounded-sm bg-white px-4">
           <div className="flex items-center gap-3 py-3 border-b border-gray-200">
-            <div className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 border border-surface-container-border bg-brand-glow">
+            <div className="w-9 h-9 rounded-sm flex items-center justify-center flex-shrink-0 border border-surface-container-border bg-brand-glow">
               {item.logo?.url ? (
-                <PulseImg src={item.logo.url} className="w-full h-full rounded-lg" />
+                <PulseImg src={item.logo.url} className="w-full h-full rounded-sm" />
               ) : (
                 <span className="text-[11px] font-bold text-brand">{communityInitials}</span>
               )}
@@ -290,7 +290,7 @@ export function AdminPaymentModal({ item, onClose }) {
         </div>
 
         {/* ── Plan details ── */}
-        <div className="mx-6 mt-4 mb-4 rounded-lg bg-white p-4">
+        <div className="mx-6 mt-4 mb-4 rounded-sm bg-white p-4">
           <p className="text-sm font-semibold text-gray-900 mb-3">Plan Details</p>
           <div className="flex flex-col gap-2.5">
             <div className="flex items-center justify-between">

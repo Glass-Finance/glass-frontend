@@ -82,7 +82,7 @@ function CommunityCard({ community, derivedStatus, onRequest }) {
     }
   }
   return (
-    <div className="bg-white rounded-xl border border-outline-on-surface overflow-hidden">
+    <div className="bg-white rounded-sm border border-outline-on-surface overflow-hidden">
       {/* Header row */}
       <div className="flex items-center gap-3 px-4 pt-4 pb-3.5 border-b border-outline-on-surface">
         {/* Logo */}
@@ -91,7 +91,7 @@ function CommunityCard({ community, derivedStatus, onRequest }) {
             left a browser broken-image glyph, because the letter was only
             rendered when there was no URL at all. A loaded image covers the
             background completely, so keeping it costs nothing. */}
-        <div className="w-11 h-11 rounded-[10px] flex-shrink-0 overflow-hidden flex items-center justify-center text-lg bg-[#F0F0F0] border border-hairline-neutral">
+        <div className="w-11 h-11 rounded-sm flex-shrink-0 overflow-hidden flex items-center justify-center text-lg bg-[#F0F0F0] border border-hairline-neutral">
           <PulseImg
             src={logoUrl}
             className="w-full h-full"
@@ -270,7 +270,7 @@ export default function DiscoverCommunities() {
 
       {/* Search input */}
       <div className="px-4 pb-4 md:mx-auto md:w-full md:max-w-4xl md:px-0">
-        <div className="flex items-center gap-2.5 bg-white rounded-xl py-3 px-3.5 border-[1.5px] border-hairline-neutral focus-within:border-brand">
+        <div className="flex items-center gap-2.5 bg-white rounded-sm py-3 px-3.5 border-[1.5px] border-hairline-neutral focus-within:border-brand">
           {isFetching ? (
             <Loader2 size={15} className="animate-spin text-brand-deep flex-shrink-0" />
           ) : (

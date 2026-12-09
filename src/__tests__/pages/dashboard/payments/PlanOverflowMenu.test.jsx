@@ -1,15 +1,18 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import { afterEach } from "vitest";
 import PlanOverflowMenu from "../../../../pages/dashboard/payments/PlanOverflowMenu";
 
+vi.mock("../../../../hooks/usePaymentPlanAccess", () => ({ usePaymentPlanAccess: vi.fn() }));
+import { usePaymentPlanAccess } from "../../../../hooks/usePaymentPlanAccess";
+beforeEach(() => usePaymentPlanAccess.mockReturnValue({ canDelete: true }));
 afterEach(cleanup);
 
 // planPlans only needs whichever mutation the rendered status path can
 // reach -- deleteDraft/expire are what the destructive paths exercise here.
 function makePlanPlans() {
   return {
-    deleteDraft: { mutate: vi.fn(), isPending: false },
+    deleteDraft: { mutate: vi.fn(), isPending: false, error: null },
     expire: { mutate: vi.fn(), isPending: false },
     pause: { mutate: vi.fn(), isPending: false },
     resume: { mutate: vi.fn(), isPending: false },
@@ -120,4 +123,29 @@ describe("PlanOverflowMenu — End Plan", () => {
     fireEvent.click(screen.getByRole("button", { name: "End Plan" }));
     expect(planPlans.expire.mutate).toHaveBeenCalledTimes(1);
   });
+});
+
+it.each(["ACTIVE", "PAUSED", "EXPIRED", "ACTIVATING", "ACTIVATION_FAILED", "DELETED"])(
+  "does not offer deletion for %s",
+  (status) => {
+    renderMenu({ status });
+    openMenu();
+    expect(screen.queryByRole("button", { name: "Delete Draft" })).toBeNull();
+  },
+);
+it("requires the delete permission even for a draft", () => {
+  usePaymentPlanAccess.mockReturnValue({ canDelete: false });
+  renderMenu({ status: "DRAFT" });
+  openMenu();
+  expect(screen.queryByRole("button", { name: "Delete Draft" })).toBeNull();
+});
+it("keeps the dialog open and explains a rejected deletion", () => {
+  const { planPlans } = renderMenu({ status: "DRAFT" });
+  planPlans.deleteDraft.error = {
+    response: { status: 400, data: { description: "Draft has billing history" } },
+  };
+  openMenu();
+  fireEvent.click(screen.getByRole("button", { name: "Delete Draft" }));
+  expect(screen.getByText("Draft has billing history")).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Delete Draft" })).toBeTruthy();
 });

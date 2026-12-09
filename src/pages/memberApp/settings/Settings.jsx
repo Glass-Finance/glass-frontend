@@ -124,7 +124,7 @@ export default function Settings() {
             {/* Figma section header: 14px/500 at #000000 @ 0.6. */}
             <p className="text-[14px] font-medium text-black/60 mt-0 mx-1 mb-2">{section.label}</p>
             {/* Figma settings card: r=12, fill #ffffff@0.6, 1px #000000@0.1. */}
-            <div className="rounded-xl bg-surface-container border border-black/10 overflow-hidden">
+            <div className="rounded-sm bg-surface-container border border-black/10 overflow-hidden">
               {section.items.map(({ Icon, label, desc, to, kyc }, i) => (
                 <button
                   key={label}

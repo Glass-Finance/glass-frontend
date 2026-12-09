@@ -100,7 +100,7 @@ export default function AudienceGroupPicker({ communityId, selected, onChange })
           </Button>
         </div>
       </div>
-      <div className="max-h-40 overflow-y-auto rounded-lg border border-gray-200 divide-y divide-gray-100">
+      <div className="max-h-40 overflow-y-auto rounded-sm border border-gray-200 divide-y divide-gray-100">
         {groups.map((group) => {
           const checked = chosen.includes(group.id);
           return (

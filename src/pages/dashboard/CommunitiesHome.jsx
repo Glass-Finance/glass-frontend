@@ -480,7 +480,6 @@ export default function CommunitiesHome() {
             onClick={() => navigate("/onboarding/choose-path", { state: { intent: "join" } })}
           >
             Join Community
-            <ChevronDown size={16} />
           </Button>
           {/* Figma 1:7277 -- 208x56, #002FA7 fill, 32px padding; same
               sm-tight exception as the Join button above. */}

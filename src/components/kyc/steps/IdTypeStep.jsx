@@ -35,7 +35,7 @@ export default function IdTypeStep({ idType, setIdType, disabled = false }) {
               disabled={disabled}
               onClick={() => setIdType(opt.value)}
               className={[
-                "w-full flex items-center justify-between gap-2 text-left py-3 px-3.5 rounded-xl border bg-white cursor-pointer text-sm transition-all",
+                "w-full flex items-center justify-between gap-2 text-left py-4 px-3.5 rounded-sm border bg-white cursor-pointer text-sm transition-all mb-2",
                 selected
                   ? "border-transparent shadow-[0_0_0_2px_var(--color-brand)] text-ink font-medium"
                   : "border-hairline-neutral text-ink hover:border-gray-300",

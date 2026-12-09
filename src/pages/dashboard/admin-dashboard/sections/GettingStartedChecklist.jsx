@@ -32,7 +32,7 @@ export default function GettingStartedChecklist({
   return (
     <div
       data-tour="getting-started-checklist"
-      className="rounded-xl border border-blue-100 bg-[#EEF3FF] p-5 mb-5"
+      className="rounded-sm border border-blue-100 bg-[#EEF3FF] p-5 mb-5"
     >
       <div className="flex items-start justify-between gap-4 mb-4">
         <div>
@@ -74,7 +74,7 @@ export default function GettingStartedChecklist({
                 variant="outline"
                 size="xs"
                 fullWidth={false}
-                onClick={() => navigate("/dashboard/verify-identity")}
+                onClick={() => window.open("/dashboard/verify-identity", "_blank")}
                 className="flex-shrink-0"
               >
                 Verify

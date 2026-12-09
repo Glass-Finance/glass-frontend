@@ -30,13 +30,13 @@ export default function InstallAppSetting() {
     <>
       <div className="mb-5">
         <p className="text-[14px] font-medium text-black/60 mt-0 mx-1 mb-2">App</p>
-        <div className="rounded-xl bg-surface-container border border-black/10 overflow-hidden">
+        <div className="rounded-sm bg-surface-container border border-black/10 overflow-hidden">
           <Button
             type="button"
             onClick={handleInstall}
             variant="tertiary"
             size="sm"
-            className="w-full justify-start text-left h-auto py-3.5 px-4 rounded-none hover:bg-black/[0.03]"
+            className="w-full justify-start text-left h-auto py-3.5 px-4 rounded-sm hover:bg-black/[0.03]"
           >
             <Download size={24} className="text-ink flex-shrink-0" />
             <div className="flex-1 min-w-0">
