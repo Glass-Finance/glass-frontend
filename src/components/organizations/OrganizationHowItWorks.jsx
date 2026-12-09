@@ -156,16 +156,16 @@ export default function OrganizationHowItWorks() {
           onClick={onCtaClick}
           whileHover={{ scale: 1.04, y: -2 }}
           whileTap={{ scale: 0.97 }}
-          className="relative inline-flex items-center gap-3 rounded-sm bg-[#002fa7] px-8 py-4 text-[14px] font-bold text-white shadow-2xl shadow-[#002fa7]/25"
+          className="relative inline-flex flex-nowrap items-center gap-3 whitespace-nowrap rounded-sm bg-[#002fa7] px-8 py-4 text-[14px] font-bold text-white shadow-2xl shadow-[#002fa7]/25"
         >
           <motion.span
             className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full"
             whileHover={{ translateX: "250%" }}
             transition={{ duration: 0.5 }}
           />
-          <span className="relative z-10">Join Glass</span>
+          <span className="relative z-10 shrink-0 whitespace-nowrap">Join Glass</span>
           <motion.svg
-            className="relative z-10"
+            className="relative z-10 shrink-0"
             width="15"
             height="15"
             viewBox="0 0 24 24"
