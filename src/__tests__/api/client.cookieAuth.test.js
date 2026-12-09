@@ -51,10 +51,9 @@ describe("client.js cookie authentication", () => {
       expect(config.headers.Authorization).toBeUndefined();
       return response(config, 200, { data: { ok: true } });
     };
-    mockAxiosPost
-      .mockImplementationOnce((url, payload, config) =>
-        response(config, 200, { data: { userId: "user-1" } }),
-      );
+    mockAxiosPost.mockImplementationOnce((url, payload, config) =>
+      response(config, 200, { data: { userId: "user-1" } }),
+    );
 
     await client.get("/members/me");
 

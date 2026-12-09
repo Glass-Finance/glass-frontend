@@ -410,7 +410,10 @@ export default function ProblemSection() {
                   </div>
                   <img src={phoneFrame} alt="" draggable="false" className={FRAME} />
                 </div>
-                <div data-role="chatNote" className={`absolute top-[120px] left-full max-[760px]:static max-[760px]:mt-4 ${NOTE_WRAP}`}>
+                <div
+                  data-role="chatNote"
+                  className={`absolute top-[120px] left-full max-[760px]:static max-[760px]:mt-4 ${NOTE_WRAP}`}
+                >
                   <i className={NOTE_LINE} />
                   <span className={NOTE_CARD}>
                     Everyone says they&apos;ve paid. Who actually did?
@@ -496,7 +499,10 @@ export default function ProblemSection() {
                   </div>
                   <img src={phoneFrame} alt="" draggable="false" className={FRAME} />
                 </div>
-                <div data-role="chatNote" className={`absolute top-[120px] left-full max-[760px]:static max-[760px]:mt-4 ${NOTE_WRAP}`}>
+                <div
+                  data-role="chatNote"
+                  className={`absolute top-[120px] left-full max-[760px]:static max-[760px]:mt-4 ${NOTE_WRAP}`}
+                >
                   <i className={NOTE_LINE} />
                   <span className={NOTE_CARD}>Who is J Ngozi? Which member? Which due?</span>
                 </div>

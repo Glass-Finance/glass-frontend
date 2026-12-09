@@ -7,7 +7,12 @@ vi.mock("../../api/client", () => ({
   default: { post: mockPost },
 }));
 
-import { login, logout, storeAuthSession, verifyMfaRecoveryCodeLogin } from "../../services/authService";
+import {
+  login,
+  logout,
+  storeAuthSession,
+  verifyMfaRecoveryCodeLogin,
+} from "../../services/authService";
 
 describe("authService cookie authentication", () => {
   beforeEach(() => {

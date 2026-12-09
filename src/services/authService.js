@@ -100,11 +100,14 @@ export async function resendVerification({ email }) {
  * with a national-format number).
  */
 export async function login({ email, phoneNumber, phoneRegion, password }) {
-  const { data } = await client.post("/auth/login", authPayload({
-    ...identifierPayload({ email, phoneNumber, phoneRegion }),
-    password,
-    deviceInfo: navigator.userAgent,
-  }));
+  const { data } = await client.post(
+    "/auth/login",
+    authPayload({
+      ...identifierPayload({ email, phoneNumber, phoneRegion }),
+      password,
+      deviceInfo: navigator.userAgent,
+    }),
+  );
   return data.data;
 }
 
@@ -128,11 +131,14 @@ export async function requestLoginOtp({ email, phoneNumber, phoneRegion }) {
  * Exchange a passwordless login OTP for a session (or an MFA challenge).
  */
 export async function verifyLoginOtp({ email, phoneNumber, phoneRegion, token }) {
-  const { data } = await client.post("/auth/otp/verify", authPayload({
-    ...identifierPayload({ email, phoneNumber, phoneRegion }),
-    token,
-    deviceInfo: navigator.userAgent,
-  }));
+  const { data } = await client.post(
+    "/auth/otp/verify",
+    authPayload({
+      ...identifierPayload({ email, phoneNumber, phoneRegion }),
+      token,
+      deviceInfo: navigator.userAgent,
+    }),
+  );
   return data.data;
 }
 
@@ -198,11 +204,14 @@ export async function googleAuth({ clientToken }) {
  * Complete MFA login with a TOTP code.
  */
 export async function verifyMfaLogin({ challengeToken, code }) {
-  const { data } = await client.post("/auth/mfa/totp/verify-login", authPayload({
-    challengeToken,
-    code,
-    deviceInfo: navigator.userAgent,
-  }));
+  const { data } = await client.post(
+    "/auth/mfa/totp/verify-login",
+    authPayload({
+      challengeToken,
+      code,
+      deviceInfo: navigator.userAgent,
+    }),
+  );
   return data.data;
 }
 
@@ -221,11 +230,14 @@ export async function verifyMfaLogin({ challengeToken, code }) {
  * "wrong code", never "session expired" — see PRE_AUTH_PATHS in api/client.js.
  */
 export async function verifyMfaRecoveryCodeLogin({ challengeToken, recoveryCode }) {
-  const { data } = await client.post("/auth/mfa/recovery-code/verify-login", authPayload({
-    challengeToken,
-    recoveryCode,
-    deviceInfo: navigator.userAgent,
-  }));
+  const { data } = await client.post(
+    "/auth/mfa/recovery-code/verify-login",
+    authPayload({
+      challengeToken,
+      recoveryCode,
+      deviceInfo: navigator.userAgent,
+    }),
+  );
   return data.data;
 }
 

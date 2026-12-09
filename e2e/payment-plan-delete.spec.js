@@ -70,15 +70,15 @@ test("only deletes a draft after confirmation and refreshes the plan list", asyn
   const draftCard = draft.locator("..");
   await expect(draft).toBeVisible();
   await draftCard.getByRole("button", { name: "More options" }).click();
-  await page.getByRole("button", { name: "Delete", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Delete Plan" })).toBeVisible();
+  await page.getByRole("button", { name: "Delete Draft", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Delete Draft" })).toBeVisible();
   expect(deletions).toBe(0);
-  await page.getByRole("button", { name: "Delete", exact: true }).click();
+  await page.getByRole("button", { name: "Delete Draft", exact: true }).click();
   await expect(draft).toHaveCount(0);
   expect(deletions).toBe(1);
 
   const activeCard = page.getByText("Active Dues", { exact: true }).locator("..");
   await activeCard.getByRole("button", { name: "More options" }).click();
-  await expect(page.getByRole("button", { name: "Delete", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Delete Draft", exact: true })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Archive", exact: true })).toHaveCount(0);
 });

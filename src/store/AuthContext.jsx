@@ -25,10 +25,7 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { login as apiLogin, logout as apiLogout, storeAuthSession } from "../services/authService";
 import { getMe, completeOnboarding as apiCompleteOnboarding } from "../api/members";
-import {
-  COOKIE_AUTH_ENABLED,
-  setSessionRestoring,
-} from "../api/client";
+import { COOKIE_AUTH_ENABLED, setSessionRestoring } from "../api/client";
 import { fetchCompleteMyCommunityList } from "../api/communityList";
 import {
   SESSION_KEYS,
@@ -409,113 +406,116 @@ export function AuthProvider({ children }) {
   // round-trip instead of firing duplicates. The communities half is the
   // COMPLETE list -- see fetchCompleteMyCommunityList -- so admin standing is
   // derived from every community the user belongs to, not the first page.
-  const hydrateUserProfile = useCallback(async ({ throwOnFailure = false } = {}) => {
-    const hydrationEpoch = getSessionEpoch();
-    let meRes;
-    let communities;
-    try {
-      // fetchCompleteMyCommunityList resolves to the community ARRAY, not an
-      // axios response, so `communities` is already the complete list.
-      [meRes, communities] = await fetchHydrationOnce();
-    } catch (error) {
-      // Do NOT fall back to stale state here — the caller (restore())
-      // treats a false return as "unverifiable" and fails closed.
-      if (throwOnFailure) throw error;
-      return false;
-    }
-    if (getSessionEpoch() !== hydrationEpoch) return false;
-    const profile = meRes.data?.data ?? meRes.data;
-    if (!profile) return false;
-    const ud = parseUserData(profile);
-    setUser((prev) => {
-      if (getSessionEpoch() !== hydrationEpoch) return prev;
-      const current = prev ?? {};
-      // A missing server role is UNKNOWN, not "keep the previous one".
-      //
-      // `prev.role` comes from the `glass_user` snapshot in localStorage,
-      // which is client-writable — devtools, an extension, XSS, or anyone
-      // with the browser open can set it. Falling back to it here would let a
-      // tampered value re-grant platform-admin standing the moment the
-      // server omits the field, and this same state update is the one that
-      // keeps `sessionVerified` true, so the guard would render the admin
-      // shell on it.
-      //
-      // The backend's UserDto always carries platformRole (it is a declared
-      // property of GET /user/me), so an absent one is a malformed response,
-      // not a normal case. Failing closed costs a routing decision, not
-      // access: isPlatformAdminRole("") is false, so the user is routed as a
-      // non-admin and the backend stays authoritative either way.
-      const role = profile.platformRole ?? "";
-      const isPlatformAdmin = isPlatformAdminRole(role);
-      const updated = {
-        ...current,
-        id: profile.id ?? current.id,
-        email: profile.email ?? current.email,
-        emailVerified: profile.emailVerified ?? current.emailVerified,
-        // The account's stable external reference (auth.users
-        // .external_user_reference), exposed by GET /user/me as
-        // `externalReference`. Read-only from our side: the backend generates it
-        // once and never updates it. CrispChat passes it to Crisp.setTokenId()
-        // so a support conversation follows the user across devices.
-        //
-        // `?? prev.` so a re-hydration that fails to carry the field (older
-        // backend, partial response) can't downgrade a token we already hold to
-        // undefined — losing it would silently unbind the Crisp session.
-        externalReference: profile.externalReference ?? current.externalReference,
-        role,
-        firstName: ud.firstName,
-        lastName: ud.lastName,
-        // Same rationale as externalReference: a re-hydration that omits the
-        // field (older backend, partial response) must not downgrade a status
-        // we already hold. Staff/admin never carry it and stay undefined.
-        onboardingStatus: ud.onboardingStatus ?? current.onboardingStatus,
-        phoneNumber: profile.phoneNumber ?? ud.phone,
-        profileImage: normalizeProfileImage(ud.profileImage),
-        isPlatformAdmin,
-        isAdmin: isPlatformAdmin || hasAdminCommunity(communities),
-      };
-      writeStoredUser(updated);
-      return updated;
-    });
-
-    // Re-identify with enriched profile + community (account) data.
-    // PII minimisation: the visitor id is the opaque backend UUID — email,
-    // first/last/full name are deliberately NOT sent to Pendo (product
-    // analytics doesn't need them; NDPR/GDPR data-minimisation does). Account
-    // (community) fields stay because they're organisation-level, not personal.
-    if (profile.id && typeof pendo !== "undefined") {
-      const pendoPayload = {
-        visitor: {
-          id: profile.id,
-          accountName: profile.accountName,
-          timezone: profile.timezone,
-          platformRoleCode: profile.platformRole,
-          emailVerified: profile.emailVerified,
-          emailVerifiedAt: profile.emailVerifiedAt,
-          lastLoginAt: profile.lastLoginAt,
-          enabled: profile.enabled,
-          createdAt: profile.createdAt,
-        },
-      };
-      const primaryCommunity = communities[0];
-      if (primaryCommunity) {
-        pendoPayload.account = {
-          id: String(primaryCommunity.id),
-          name: primaryCommunity.name,
-          slug: primaryCommunity.slug,
-          category: primaryCommunity.category,
-          defaultCurrency: primaryCommunity.defaultCurrency,
-          status: primaryCommunity.status,
-          requiresMemberApproval: primaryCommunity.requiresMemberApproval,
-          publicVisible: primaryCommunity.publicVisible,
-          createdAt: primaryCommunity.createdAt,
-          archivedAt: primaryCommunity.archivedAt,
-        };
+  const hydrateUserProfile = useCallback(
+    async ({ throwOnFailure = false } = {}) => {
+      const hydrationEpoch = getSessionEpoch();
+      let meRes;
+      let communities;
+      try {
+        // fetchCompleteMyCommunityList resolves to the community ARRAY, not an
+        // axios response, so `communities` is already the complete list.
+        [meRes, communities] = await fetchHydrationOnce();
+      } catch (error) {
+        // Do NOT fall back to stale state here — the caller (restore())
+        // treats a false return as "unverifiable" and fails closed.
+        if (throwOnFailure) throw error;
+        return false;
       }
-      pendo.identify(pendoPayload);
-    }
-    return true;
-  }, [normalizeProfileImage]);
+      if (getSessionEpoch() !== hydrationEpoch) return false;
+      const profile = meRes.data?.data ?? meRes.data;
+      if (!profile) return false;
+      const ud = parseUserData(profile);
+      setUser((prev) => {
+        if (getSessionEpoch() !== hydrationEpoch) return prev;
+        const current = prev ?? {};
+        // A missing server role is UNKNOWN, not "keep the previous one".
+        //
+        // `prev.role` comes from the `glass_user` snapshot in localStorage,
+        // which is client-writable — devtools, an extension, XSS, or anyone
+        // with the browser open can set it. Falling back to it here would let a
+        // tampered value re-grant platform-admin standing the moment the
+        // server omits the field, and this same state update is the one that
+        // keeps `sessionVerified` true, so the guard would render the admin
+        // shell on it.
+        //
+        // The backend's UserDto always carries platformRole (it is a declared
+        // property of GET /user/me), so an absent one is a malformed response,
+        // not a normal case. Failing closed costs a routing decision, not
+        // access: isPlatformAdminRole("") is false, so the user is routed as a
+        // non-admin and the backend stays authoritative either way.
+        const role = profile.platformRole ?? "";
+        const isPlatformAdmin = isPlatformAdminRole(role);
+        const updated = {
+          ...current,
+          id: profile.id ?? current.id,
+          email: profile.email ?? current.email,
+          emailVerified: profile.emailVerified ?? current.emailVerified,
+          // The account's stable external reference (auth.users
+          // .external_user_reference), exposed by GET /user/me as
+          // `externalReference`. Read-only from our side: the backend generates it
+          // once and never updates it. CrispChat passes it to Crisp.setTokenId()
+          // so a support conversation follows the user across devices.
+          //
+          // `?? prev.` so a re-hydration that fails to carry the field (older
+          // backend, partial response) can't downgrade a token we already hold to
+          // undefined — losing it would silently unbind the Crisp session.
+          externalReference: profile.externalReference ?? current.externalReference,
+          role,
+          firstName: ud.firstName,
+          lastName: ud.lastName,
+          // Same rationale as externalReference: a re-hydration that omits the
+          // field (older backend, partial response) must not downgrade a status
+          // we already hold. Staff/admin never carry it and stay undefined.
+          onboardingStatus: ud.onboardingStatus ?? current.onboardingStatus,
+          phoneNumber: profile.phoneNumber ?? ud.phone,
+          profileImage: normalizeProfileImage(ud.profileImage),
+          isPlatformAdmin,
+          isAdmin: isPlatformAdmin || hasAdminCommunity(communities),
+        };
+        writeStoredUser(updated);
+        return updated;
+      });
+
+      // Re-identify with enriched profile + community (account) data.
+      // PII minimisation: the visitor id is the opaque backend UUID — email,
+      // first/last/full name are deliberately NOT sent to Pendo (product
+      // analytics doesn't need them; NDPR/GDPR data-minimisation does). Account
+      // (community) fields stay because they're organisation-level, not personal.
+      if (profile.id && typeof pendo !== "undefined") {
+        const pendoPayload = {
+          visitor: {
+            id: profile.id,
+            accountName: profile.accountName,
+            timezone: profile.timezone,
+            platformRoleCode: profile.platformRole,
+            emailVerified: profile.emailVerified,
+            emailVerifiedAt: profile.emailVerifiedAt,
+            lastLoginAt: profile.lastLoginAt,
+            enabled: profile.enabled,
+            createdAt: profile.createdAt,
+          },
+        };
+        const primaryCommunity = communities[0];
+        if (primaryCommunity) {
+          pendoPayload.account = {
+            id: String(primaryCommunity.id),
+            name: primaryCommunity.name,
+            slug: primaryCommunity.slug,
+            category: primaryCommunity.category,
+            defaultCurrency: primaryCommunity.defaultCurrency,
+            status: primaryCommunity.status,
+            requiresMemberApproval: primaryCommunity.requiresMemberApproval,
+            publicVisible: primaryCommunity.publicVisible,
+            createdAt: primaryCommunity.createdAt,
+            archivedAt: primaryCommunity.archivedAt,
+          };
+        }
+        pendo.identify(pendoPayload);
+      }
+      return true;
+    },
+    [normalizeProfileImage],
+  );
 
   // Backwards-compatible alias — public API stays stable.
   const refreshUser = hydrateUserProfile;

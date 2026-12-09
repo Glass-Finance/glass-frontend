@@ -85,7 +85,7 @@ export default function MemberPaymentsSection({
         </div>
         <div className="flex items-center gap-1.5 text-xs self-end sm:self-auto">
           <div className="flex flex-wrap items-center justify-end gap-1.5 text-xs self-end sm:self-auto">
-          {/* <Button
+            {/* <Button
             variant="outline-neutral"
             size="xs"
             fullWidth={false}

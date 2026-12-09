@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ArrowRight,
@@ -13,12 +13,14 @@ import { motion, useReducedMotion } from "motion/react";
 import { Button } from "../ui/Button";
 import { goToApp } from "../../utils/deviceRedirect";
 
-const MotionButton = motion.create(Button);
-
 /**
  * Glass AI section.
  * The demo is real UI driven by a small state machine (no Lottie, no inline styles).
  * It auto-plays once when scrolled into view; any click hands control to the visitor.
+ *
+ * The small buttons inside the demo (chips, card buttons, the three-dot button, "Ask Assistant"
+ * and the context pill's close button) are plain <button>s with explicit sizing, so their text
+ * always fits and they never inherit fixed heights / nowrap from the shared Button component.
  */
 
 const FEATURES = [
@@ -59,10 +61,36 @@ const QUESTION_PAID = "Who hasn't paid yet?";
 const QUESTION_COMPARE = "How are collections compared to last month?";
 const PROMPT_LEVY = "Create a ₦4,000 development levy for all members, due next Friday.";
 
-const TYPE_SPEED = 38;
+/**
+ * Global pace for the whole demo. 1 = the original speed; higher = slower.
+ * Every delay, typing speed, cursor glide and camera move below is multiplied by it.
+ *
+ * CHANGED: 1.35 -> 1.7 (about 25% slower). This is the only number to touch to retune speed.
+ */
+const SLOW = 1.7;
+const pace = (ms) => Math.round(ms * SLOW);
+
+/**
+ * CHANGED: how much of the demo frame must be on screen before it starts, and how little must
+ * be left before it resets. The gap between the two stops small scroll jitters from restarting
+ * the demo mid-play.
+ */
+const START_VISIBLE = 0.6;
+const LEAVE_VISIBLE = 0.15;
+
+const TYPE_SPEED = pace(38);
 /** Type the text, hold so it can be read, glide to Send, click it (box clears), then move on. */
-const SEND_BEAT = 2000;
+const SEND_BEAT = pace(2000);
 const typeDuration = (text) => text.length * TYPE_SPEED + SEND_BEAT;
+
+/**
+ * The ending, in order: (1) once the levy is created the cursor clicks the "Ikeja Traders Club"
+ * pill's X (clearing the context), (2) "Work with Monthly dues" is clicked, (3) the new
+ * conversation's "Who hasn't paid their monthly dues?" is clicked, and the demo loops back to the
+ * start. No answer is shown after step 3.
+ */
+const PILL_ARM_AT = pace(1800); // cursor heads to the pill's X once the success card is in view
+// The X click lands ~750ms after PILL_ARM_AT; the stage moves on just after (see AUTO_DELAY).
 
 /** What gets typed into the text box at each typing stage. */
 const TYPING_TARGETS = {
@@ -72,23 +100,24 @@ const TYPING_TARGETS = {
 
 /** Stages that always advance on their own, even after the visitor has taken over. */
 const FORCED_DELAY = {
-  [STAGE.CHECKING]: 1100,
-  [STAGE.PREPARING]: 1100,
-  [STAGE.CREATING]: 1100,
+  [STAGE.CHECKING]: pace(1100),
+  [STAGE.PREPARING]: pace(1100),
+  [STAGE.CREATING]: pace(1100),
   [STAGE.TYPING_COMPARE]: typeDuration(QUESTION_COMPARE),
   [STAGE.TYPING_LEVY]: typeDuration(PROMPT_LEVY),
 };
 
 /** Stages that advance only while the demo is auto-playing. */
 const AUTO_DELAY = {
-  [STAGE.GREETING]: 1500,
+  [STAGE.GREETING]: pace(1500),
   // Typing views sit higher and wider so the typed text and the chat above it are both in frame.
-  [STAGE.SUMMARY]: 3000,
-  [STAGE.ANALYSIS]: 3600,
-  [STAGE.REVIEW]: 3000,
-  [STAGE.CREATED]: 3200,
-  [STAGE.NO_CONTEXT]: 2400,
-  [STAGE.NEW_CONVERSATION]: 2200,
+  [STAGE.SUMMARY]: pace(3000),
+  [STAGE.ANALYSIS]: pace(3600),
+  [STAGE.REVIEW]: pace(3000),
+  [STAGE.CREATED]: pace(3200),
+  [STAGE.NO_CONTEXT]: pace(2400),
+  // Last step before the loop: the chip is clicked (~1.1s), then the demo restarts.
+  [STAGE.NEW_CONVERSATION]: pace(2200),
 };
 
 /** The Friday of next week, so "due next Friday" never goes stale. */
@@ -120,7 +149,7 @@ const one = (s, y) => [{ s, y, at: 0 }];
  * New messages open at the top of the chat, pan down to what was brought out, then ease back
  * to show the clicked thing in full. Top views keep a clear band of purple above the panel.
  */
-const CAMERA = {
+const CAMERA_BASE = {
   [STAGE.GREETING]: one(1.2, 147),
   [STAGE.CHECKING]: one(1.3, 135),
   [STAGE.SUMMARY]: [
@@ -151,6 +180,12 @@ const CAMERA = {
   [STAGE.NO_CONTEXT]: one(1.2, 147),
   [STAGE.NEW_CONVERSATION]: one(1.2, 147),
 };
+const CAMERA = Object.fromEntries(
+  Object.entries(CAMERA_BASE).map(([stage, shots]) => [
+    stage,
+    shots.map((c) => ({ ...c, at: pace(c.at) })),
+  ]),
+);
 
 const BAR_TONES = {
   brand: "bg-[#0030A8]",
@@ -189,51 +224,51 @@ function Rise({ children, className = "" }) {
 function Row({ label, children }) {
   return (
     <div className="flex items-center justify-between gap-3 text-[13px]">
-      <span className="text-black/55">{label}</span>
-      <span className="font-medium text-black">{children}</span>
+      <span className="min-w-0 text-black/55">{label}</span>
+      <span className="shrink-0 text-right font-medium text-black">{children}</span>
     </div>
   );
 }
 
 function Card({ title, children }) {
   return (
-    <div className="grid gap-2.5 rounded-g-2 border border-black/10 bg-white/70 p-4">
+    <div className="grid min-w-0 gap-2.5 rounded-g-2 border border-black/10 bg-white/70 p-4">
       {title && <h4 className="text-[15px] font-medium text-black">{title}</h4>}
       {children}
     </div>
   );
 }
 
+/** Full-width card button. Wraps its text instead of overflowing. */
 function CardButton({ primary = false, disabled = false, target = false, onClick, children }) {
   return (
-    <Button
+    <button
       type="button"
       data-cursor={target ? "" : undefined}
       disabled={disabled}
       onClick={onClick}
-      variant={primary ? "primary" : "outline-neutral"}
-      size="sm"
-      className={`px-3 py-2.5 text-[13px] ${
-        primary ? "" : "border-black/15 bg-white hover:bg-white/60"
+      className={`w-full whitespace-normal break-words rounded-g-1 border px-3 py-2.5 text-center text-[13px] font-medium leading-snug transition disabled:opacity-60 ${
+        primary
+          ? "border-[#0030A8] bg-[#0030A8] text-white hover:bg-[#00277f]"
+          : "border-black/15 bg-white text-[#0030A8] hover:bg-white/60"
       }`}
     >
       {children}
-    </Button>
+    </button>
   );
 }
 
+/** Suggestion chip: white pill with blue text that grows to fit however long the text is. */
 function Chip({ onClick, target = false, children }) {
   return (
-    <Button
+    <button
       type="button"
       data-cursor={target ? "" : undefined}
       onClick={onClick}
-      variant="tonal"
-      size="sm"
-      className="justify-start border-black/10 bg-white/70 px-3 py-2.5 text-left text-[13px] font-normal text-[#0030A8] hover:bg-white"
+      className="w-full whitespace-normal break-words rounded-g-1 border border-black/10 bg-white/70 px-3 py-2.5 text-left text-[13px] font-normal leading-snug text-[#0030A8] transition hover:bg-white"
     >
       {children}
-    </Button>
+    </button>
   );
 }
 
@@ -243,7 +278,7 @@ function BotText({ children }) {
 
 function UserBubble({ children }) {
   return (
-    <p className="max-w-[85%] self-end rounded-g-2 bg-black/[0.06] px-3.5 py-2.5 text-[14px] leading-snug text-black">
+    <p className="max-w-[85%] self-end break-words rounded-g-2 bg-black/[0.06] px-3.5 py-2.5 text-[14px] leading-snug text-black">
       {children}
     </p>
   );
@@ -258,7 +293,7 @@ function Loading({ children }) {
  * pops up in its place, the arrow clicks that, and the demo moves on to the chat.
  * `onAuto` advances the autoplay; `onAsk` is a visitor's own click (it hands them control).
  */
-function PlanTeaser({ onAsk, onAuto }) {
+function PlanTeaser({ onAsk, onAuto, active = true }) {
   const reduceMotion = useReducedMotion();
   const rootRef = useRef(null);
   const dotsRef = useRef(null);
@@ -280,53 +315,54 @@ function PlanTeaser({ onAsk, onAuto }) {
   };
 
   // 1. arrow flies in to the three dots, clicks, and the menu opens.
+  //    Only starts once the section is actually on screen.
   useEffect(() => {
     const root = rootRef.current;
-    if (!root || !dotsRef.current) return undefined;
+    if (!active || !root || !dotsRef.current) return undefined;
     const r = root.getBoundingClientRect();
     const k = r.width / 599;
     setCursor({
       size: 31 * k,
       from: { x: 557.5 * k, y: (r.height / 480) * 427.5 },
       ...tipOf(dotsRef.current),
-      delay: 0.2,
-      duration: 1.2,
+      delay: 0.2 * SLOW,
+      duration: 1.2 * SLOW,
     });
     const timer = setTimeout(() => {
       if (!manual.current) setOpen(true);
-    }, 1700);
+    }, pace(1700));
     return () => clearTimeout(timer);
-  }, []);
+  }, [active]);
 
   // 2. once the menu is open, the arrow moves to "Ask Assistant", clicks, and we advance.
   useEffect(() => {
-    if (!open || manual.current) return undefined;
+    if (!active || !open || manual.current) return undefined;
     const move = setTimeout(() => {
       if (askRef.current) {
-        setCursor((c) => c && { ...c, ...tipOf(askRef.current), delay: 0, duration: 0.6 });
+        setCursor((c) => c && { ...c, ...tipOf(askRef.current), delay: 0, duration: 0.6 * SLOW });
       }
-    }, 450);
+    }, pace(450));
     const next = setTimeout(
       () => {
         if (!manual.current) autoRef.current();
       },
-      450 + 600 + 150 + 700,
+      pace(450 + 600 + 150 + 700),
     );
     return () => {
       clearTimeout(move);
       clearTimeout(next);
     };
-  }, [open]);
+  }, [open, active]);
 
   return (
     <div ref={rootRef} className="relative grid h-full place-items-center p-5 sm:p-8">
-      <div className="grid w-full max-w-[360px] gap-3.5 rounded-g-2 border border-black/10 bg-white/90 p-5 text-[13px] text-black shadow-sm">
-        <div className="flex min-h-8 items-center justify-between">
-          <span className="rounded bg-success-tint px-2 py-0.5 text-xs font-medium text-success">
+      <div className="grid w-full min-w-0 max-w-[360px] gap-3.5 rounded-g-2 border border-black/10 bg-white/90 p-5 text-[13px] text-black shadow-sm">
+        <div className="flex min-h-8 items-center justify-between gap-2">
+          <span className="whitespace-nowrap rounded bg-success-wash px-2 py-0.5 text-xs font-medium text-success">
             ● Active
           </span>
           {open ? (
-            <MotionButton
+            <motion.button
               ref={askRef}
               type="button"
               onClick={() => {
@@ -334,20 +370,17 @@ function PlanTeaser({ onAsk, onAuto }) {
                 setIsManual(true);
                 onAsk();
               }}
-              fullWidth={false}
-              variant="tonal"
-              size="xs"
-              className="rounded-g-1 bg-white px-3 py-1.5 text-[13px] shadow-md transition hover:shadow-lg"
+              className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-g-1 border border-black/10 bg-white px-3 text-[13px] font-medium leading-none text-[#0030A8] shadow-md transition hover:shadow-lg"
               initial={reduceMotion ? false : { opacity: 0, scale: 0.85 }}
               animate={{ opacity: 1, scale: 1 }}
               style={{ transformOrigin: "100% 0" }}
               transition={{ duration: 0.2, ease: "easeOut" }}
             >
-              <Sparkles className="h-4 w-4 text-[#8B5FD6]" aria-hidden="true" />
-              Ask Assistant
-            </MotionButton>
+              <Sparkles className="h-4 w-4 shrink-0 text-[#8B5FD6]" aria-hidden="true" />
+              <span>Ask Assistant</span>
+            </motion.button>
           ) : (
-            <Button
+            <button
               ref={dotsRef}
               type="button"
               aria-label="More actions"
@@ -357,31 +390,30 @@ function PlanTeaser({ onAsk, onAuto }) {
                 setCursor(null);
                 setOpen(true);
               }}
-              fullWidth={false}
-              variant="outline-neutral"
-              size="icon-sm"
-              className="rounded-full border-black/15 bg-white text-black/70 hover:bg-black/[0.03]"
+              className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-black/15 bg-white p-0 text-black/70 transition hover:bg-black/[0.03]"
             >
               <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
-            </Button>
+            </button>
           )}
         </div>
-        <div className="flex items-center justify-between">
-          <span className="font-medium">Association Dues</span>
-          <span className="rounded-full bg-[#FFF6B8] px-2.5 py-0.5 text-xs">Monthly</span>
+        <div className="flex items-center justify-between gap-2">
+          <span className="min-w-0 font-medium">Association Dues</span>
+          <span className="shrink-0 whitespace-nowrap rounded-full bg-[#FFF6B8] px-2.5 py-0.5 text-xs">
+            Monthly
+          </span>
         </div>
-        <div className="flex items-center justify-between">
-          <span className="text-base">₦5,000</span>
-          <span className="text-black/60">
+        <div className="flex items-center justify-between gap-2">
+          <span className="shrink-0 text-base">₦5,000</span>
+          <span className="min-w-0 text-right text-black/60">
             <b className="font-medium text-black">₦1.2M</b>/₦2M collected
           </span>
         </div>
         <Bar value={60} tone="warm" />
-        <div className="flex items-center justify-between text-xs text-black/55">
-          <span>
+        <div className="flex items-center justify-between gap-2 text-xs text-black/55">
+          <span className="min-w-0">
             <b className="font-medium text-black">24</b> / 120 members paid
           </span>
-          <span>Due Apr 1</span>
+          <span className="shrink-0 whitespace-nowrap">Due Apr 1</span>
         </div>
       </div>
       {cursor && !isManual && (
@@ -427,7 +459,7 @@ const CURSOR_PATH =
  * Big black arrow that glides to (x, y), then "clicks": the arrow dips and a purple ring expands.
  * (x, y) is the arrow tip; size is the icon size in px. `from` sets where it starts.
  */
-function Cursor({ x, y, size = 26, from, duration = 0.6, delay = 0 }) {
+function Cursor({ x, y, size = 26, from, duration = 0.6 * SLOW, delay = 0 }) {
   const reduceMotion = useReducedMotion();
   const [clicks, setClicks] = useState(0);
 
@@ -481,6 +513,11 @@ function Chat({ stage, go, auto, lap = 0, panAt = 0 }) {
   const scrollerRef = useRef(null);
   const rootRef = useRef(null);
   const [cursor, setCursor] = useState(null);
+  // Once the levy is created, the cursor targets the "Ikeja Traders Club" pill's X (armed).
+  const pillBeat = stage === STAGE.CREATED;
+  const pillArmKey = useMemo(() => [stage, lap, auto, pillBeat], [stage, lap, auto, pillBeat]);
+  const [armedPillKey, setArmedPillKey] = useState(null);
+  const pillArmed = armedPillKey === pillArmKey;
   const late = stage >= STAGE.PREPARING && stage <= STAGE.CREATED;
   const hasContext = stage >= STAGE.GREETING && stage <= STAGE.CREATED;
   const { text: typed, done } = useTypewriter(TYPING_TARGETS[stage] ?? "", `${stage}:${lap}`);
@@ -491,10 +528,19 @@ function Chat({ stage, go, auto, lap = 0, panAt = 0 }) {
   // Once typed, the demo "clicks" Send and the box clears before the next screen.
   useEffect(() => {
     if (!done) return undefined;
-    const timer = setTimeout(() => setSentFor(sentKey), 1400);
+    const timer = setTimeout(() => setSentFor(sentKey), pace(1400));
     return () => clearTimeout(timer);
   }, [done, sentKey]);
+  // Once a levy for the whole club is in play, the context is the club rather than one plan.
   const contextLabel = hasContext ? (late ? "Ikeja Traders Club" : "Monthly dues") : null;
+
+  // Timeline beat: after the levy is created, the demo clicks the X on the "Ikeja Traders Club"
+  // pill. That clears the context and leads into "Work with Monthly dues".
+  useEffect(() => {
+    if (!auto || !pillBeat) return undefined;
+    const arm = setTimeout(() => setArmedPillKey(pillArmKey), PILL_ARM_AT);
+    return () => clearTimeout(arm);
+  }, [auto, pillBeat, pillArmKey]);
 
   // New content opens at the top; when the camera pans down, the chat scrolls down with it.
   useEffect(() => {
@@ -522,14 +568,14 @@ function Chat({ stage, go, auto, lap = 0, panAt = 0 }) {
         const t = target.getBoundingClientRect();
         const k = r.width / root.offsetWidth || 1;
         setCursor({
-          x: (t.left - r.left + t.width * 0.72) / k,
+          x: (t.left - r.left + t.width * 0.6) / k,
           y: (t.top - r.top + t.height * 0.55) / k,
         });
       },
-      (done ? 500 : 350) + panAt,
+      pillArmed ? 0 : pace(done ? 500 : 350) + panAt,
     );
     return () => clearTimeout(timer);
-  }, [stage, auto, done, panAt]);
+  }, [stage, auto, done, panAt, pillArmed]);
 
   return (
     <div
@@ -537,14 +583,14 @@ function Chat({ stage, go, auto, lap = 0, panAt = 0 }) {
       className="relative flex h-full flex-col overflow-hidden rounded-sm bg-[#F8F8FA] text-black shadow-2xl shadow-black/10"
     >
       <header className="flex items-center gap-2 border-b border-black/10 px-5 pb-3 pt-4 text-sm font-medium">
-        <Sparkles className="h-4 w-4 text-[#8B5FD6]" aria-hidden="true" />
+        <Sparkles className="h-4 w-4 shrink-0 text-[#8B5FD6]" aria-hidden="true" />
         AI Assistant
       </header>
 
       <div
         ref={scrollerRef}
         aria-live="polite"
-        className="flex flex-1 flex-col gap-3 overflow-y-auto px-5 pb-3 pt-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex min-w-0 flex-1 flex-col gap-3 overflow-y-auto px-5 pb-3 pt-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {stage === STAGE.NEW_CONVERSATION && (
           <Rise className="grid gap-2">
@@ -674,16 +720,16 @@ function Chat({ stage, go, auto, lap = 0, panAt = 0 }) {
               Your development levy has been created successfully and assigned to all 50 members.
             </BotText>
             <Card>
-              <div className="flex items-center justify-between">
-                <h4 className="text-[15px] font-medium">Development levy</h4>
-                <span className="rounded bg-success-tint px-2 py-0.5 text-xs font-medium text-success">
+              <div className="flex items-center justify-between gap-2">
+                <h4 className="min-w-0 text-[15px] font-medium">Development levy</h4>
+                <span className="shrink-0 whitespace-nowrap rounded bg-success-wash px-2 py-0.5 text-xs font-medium text-success">
                   ● Active
                 </span>
               </div>
               <p className="text-lg">₦4,000 per member</p>
               <Row label="Assigned members">50</Row>
               <Row label="Expected collection">₦200,000</Row>
-              <CardButton target>View payment plan</CardButton>
+              <CardButton>View payment plan</CardButton>
             </Card>
           </Rise>
         )}
@@ -691,19 +737,29 @@ function Chat({ stage, go, auto, lap = 0, panAt = 0 }) {
 
       <div className="grid gap-2 px-4 pb-4">
         {contextLabel && (
-          <div className="flex w-fit items-center gap-3 rounded-g-1 bg-[#CDDAFC] px-3 py-2 text-xs text-[#0030A8]">
-            {contextLabel}
-            <Button
+          // Keyed by label so the pill re-animates in when it switches from "Monthly dues"
+          // to "Ikeja Traders Club" (and fades back in on each restart).
+          //
+          // CHANGED: taller pill. py-1.5 -> py-2.5, plus a min-h floor; text 12px -> 13px;
+          // the X button 16px -> 20px (icon 12px -> 14px) so it scales with the pill.
+          <motion.div
+            key={contextLabel}
+            initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, ease: "easeOut" }}
+            className="flex min-h-[36px] w-full items-center justify-between gap-2 rounded-g-1 bg-[#CDDAFC] py-2.5 pl-4 pr-2.5 text-[13px] leading-none text-[#0030A8]"
+          >
+            <span className="min-w-0 flex-1 truncate whitespace-nowrap">{contextLabel}</span>
+            <button
               type="button"
               aria-label="Remove context"
+              data-cursor={pillArmed ? "" : undefined}
               onClick={() => go(STAGE.NO_CONTEXT)}
-              fullWidth={false}
-              variant="tertiary"
-              size="icon-sm"
+              className="grid h-5 w-5 shrink-0 place-items-center rounded-full p-0 text-[#0030A8] transition hover:bg-[#0030A8]/15"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
-            </Button>
-          </div>
+            </button>
+          </motion.div>
         )}
         <div className="grid gap-3 rounded-g-2 border border-black/15 bg-white p-3">
           <span
@@ -712,7 +768,7 @@ function Chat({ stage, go, auto, lap = 0, panAt = 0 }) {
                 ? ""
                 : undefined
             }
-            className="min-h-[2.75rem] text-[13px] leading-snug"
+            className="min-h-[2.75rem] break-words text-[13px] leading-snug"
           >
             {typed && !sent ? (
               <span className="text-black">
@@ -741,7 +797,8 @@ function AIDemo() {
   const frameRef = useRef(null);
   const [stage, setStage] = useState(STAGE.TEASER);
   const [auto, setAuto] = useState(true);
-  // lap 1 = the closing run: after the new conversation, "Who hasn't paid" is asked once more, then we loop.
+  // lap is always 0 now (the closing run that replayed "Who hasn't paid" was removed); kept so the
+  // typewriter/camera keys and the chip targets keep working unchanged.
   const [lap, setLap] = useState(0);
   const [inView, setInView] = useState(() => typeof IntersectionObserver === "undefined");
   const [size, setSize] = useState({ w: 600, h: 480 });
@@ -766,21 +823,26 @@ function AIDemo() {
     return () => observer.disconnect();
   }, []);
 
+  // CHANGED: section-triggered start.
+  // The demo starts only once START_VISIBLE of the frame is on screen, and only resets to the
+  // teaser once less than LEAVE_VISIBLE is left. Between the two it keeps its current state, so
+  // scrolling a little won't restart it mid-play.
   useEffect(() => {
     const frame = frameRef.current;
     if (!frame || typeof IntersectionObserver === "undefined") return undefined;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        const visible = entry.isIntersecting;
-        setInView(visible);
-        if (!visible) {
+        if (entry.intersectionRatio >= START_VISIBLE) {
+          setInView(true);
+        } else if (entry.intersectionRatio < LEAVE_VISIBLE) {
+          setInView(false);
           setStage(STAGE.TEASER);
           setAuto(true);
           setLap(0);
         }
       },
-      { threshold: 0.4 },
+      { threshold: [0, LEAVE_VISIBLE, START_VISIBLE] },
     );
     observer.observe(frame);
     return () => observer.disconnect();
@@ -789,23 +851,23 @@ function AIDemo() {
   useEffect(() => {
     if (!inView || stage === STAGE.TEASER) return undefined;
     const forced = FORCED_DELAY[stage];
-    const finishing = stage === STAGE.SUMMARY && lap === 1;
-    const restarts = finishing || (stage === STAGE.NEW_CONVERSATION && !auto);
+    // The new conversation is the last step: after its chip is clicked the demo starts over.
+    const restarts = stage === STAGE.NEW_CONVERSATION;
     if (forced === undefined && (reduceMotion || (!auto && !restarts))) return undefined;
+
+    const delay = forced ?? AUTO_DELAY[stage];
 
     const timer = setTimeout(() => {
       if (restarts) {
+        // loop: back to the three-dot teaser at the very beginning
         setAuto(true);
         setLap(0);
         setStage(STAGE.TEASER);
-      } else if (stage === STAGE.NEW_CONVERSATION) {
-        // the demo clicks "Who hasn't paid their monthly dues?" and plays that answer once more
-        setLap(1);
-        setStage(STAGE.CHECKING);
       } else {
+        // CREATED -> NO_CONTEXT ("Work with Monthly dues") -> NEW_CONVERSATION, in stage order
         setStage((current) => current + 1);
       }
-    }, forced ?? AUTO_DELAY[stage]);
+    }, delay);
     return () => clearTimeout(timer);
   }, [stage, auto, lap, inView, reduceMotion]);
 
@@ -837,7 +899,12 @@ function AIDemo() {
         className="relative aspect-[599/480] min-h-[420px] w-full overflow-hidden"
       >
         {stage === STAGE.TEASER ? (
-          <PlanTeaser onAsk={() => go(STAGE.GREETING)} onAuto={() => setStage(STAGE.GREETING)} />
+          <PlanTeaser
+            key={inView ? "active" : "inactive"}
+            active={inView}
+            onAsk={() => go(STAGE.GREETING)}
+            onAuto={() => setStage(STAGE.GREETING)}
+          />
         ) : (
           <motion.div
             className="absolute left-0 top-0"
@@ -847,7 +914,7 @@ function AIDemo() {
             transition={
               reduceMotion
                 ? { duration: 0 }
-                : { duration: 1, ease: [0.4, 0, 0.2, 1], opacity: { duration: 0.4 } }
+                : { duration: SLOW, ease: [0.4, 0, 0.2, 1], opacity: { duration: 0.4 } }
             }
           >
             <Chat stage={stage} go={go} auto={auto} lap={lap} panAt={panAt} />

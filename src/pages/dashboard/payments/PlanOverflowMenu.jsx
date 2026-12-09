@@ -24,6 +24,7 @@ export default function PlanOverflowMenu({ plan, planPlans, onEdit, onViewMember
   const [open, setOpen] = useState(false);
   const [confirmingEnd, setConfirmingEnd] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const { canDelete } = usePaymentPlanAccess();
   const status = plan.status;
   const isActive = status === "ACTIVE";
   const isPaused = status === "PAUSED";
@@ -111,7 +112,7 @@ export default function PlanOverflowMenu({ plan, planPlans, onEdit, onViewMember
                 />
               </>
             )}
-            {isDraft && (
+            {isDraft && canDelete && (
               <>
                 <div className="h-px bg-gray-100 my-1" />
                 <MenuItem
@@ -127,7 +128,7 @@ export default function PlanOverflowMenu({ plan, planPlans, onEdit, onViewMember
                   icon={<Trash2 size={13} />}
                   label="Delete Draft"
                   danger
-                  disabled={planPlans.delete.isPending}
+                  disabled={planPlans.deleteDraft.isPending}
                   onClick={() => {
                     setConfirmingDelete(true);
                     close();
@@ -146,15 +147,6 @@ export default function PlanOverflowMenu({ plan, planPlans, onEdit, onViewMember
                   }}
                 />
               </>
-            )}
-            {status !== "DELETED" && (
-              <MenuItem
-                label="Duplicate"
-                onClick={() => {
-                  onDuplicate(plan);
-                  close();
-                }}
-              />
             )}
           </div>
         </>
@@ -183,6 +175,7 @@ export default function PlanOverflowMenu({ plan, planPlans, onEdit, onViewMember
           confirmLabel="Delete Draft"
           confirmingLabel="Deleting…"
           confirming={planPlans.deleteDraft.isPending}
+          error={planPlans.deleteDraft.error ? getErrorMessage(planPlans.deleteDraft.error) : ""}
           onClose={() => setConfirmingDelete(false)}
           onConfirm={() =>
             planPlans.deleteDraft.mutate(plan.id, { onSuccess: () => setConfirmingDelete(false) })

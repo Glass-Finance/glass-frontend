@@ -70,24 +70,24 @@
      --color-accent-indigo (#4f46e5), neither of which is in the design. */
   --color-brand-purple: #6b2fb5;
 
- /* One corner radius across the app: Tailwind's sm (4px). Every rounded-*
+  /* One corner radius across the app: Tailwind's sm (4px). Every rounded-*
    step except rounded-full resolves to it, so existing classes in
    components don't need touching. rounded-full is a utility, not a
    token, so pills, avatars and badges stay round. */
---radius-xs: 4px;
---radius-sm: 4px;
---radius-md: 4px;
---radius-lg: 4px;
---radius-xl: 4px;
---radius-2xl: 4px;
---radius-3xl: 4px;
+  --radius-xs: 4px;
+  --radius-sm: 4px;
+  --radius-md: 4px;
+  --radius-lg: 4px;
+  --radius-xl: 4px;
+  --radius-2xl: 4px;
+  --radius-3xl: 4px;
 
-/* Kept so existing rounded-g-* classes and the .legal-prose focus ring
+  /* Kept so existing rounded-g-* classes and the .legal-prose focus ring
    still work; all four now match. */
---radius-g-1: 4px;
---radius-g-2: 4px;
---radius-g-3: 4px;
---radius-g-4: 4px;
+  --radius-g-1: 4px;
+  --radius-g-2: 4px;
+  --radius-g-3: 4px;
+  --radius-g-4: 4px;
 
   /* Success/danger pair used by payment-outcome screens (member app's
      PaymentSuccess, dashboard's PaymentCallback) — the same two hex values

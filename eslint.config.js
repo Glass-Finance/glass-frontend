@@ -45,6 +45,7 @@ const RAW_BUTTON_DEBT = [
   "src/components/memberApp/SideDrawer.jsx",
   "src/components/Navbar.jsx",
   "src/components/organizations/dashboard-overlay/DashboardOverlay.jsx",
+  "src/components/organizations/OrganizationAI.jsx", // Demo controls need wrapping text and animated-cursor targets.
   "src/components/organizations/ProblemSection.jsx",
   "src/components/ui/Button.jsx",
   "src/components/ui/LandingCta.jsx",

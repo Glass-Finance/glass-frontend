@@ -252,10 +252,14 @@ export function waitForRefreshResult({
           // coordinateRefresh below) — it was simply never read here.
           settle(() => reject(new RefreshEpochChangedError()));
         } else {
-          settle(() => reject(new RefreshFailedError({
-            status: result.status,
-            code: result.errorCode,
-          })));
+          settle(() =>
+            reject(
+              new RefreshFailedError({
+                status: result.status,
+                code: result.errorCode,
+              }),
+            ),
+          );
         }
         return;
       }

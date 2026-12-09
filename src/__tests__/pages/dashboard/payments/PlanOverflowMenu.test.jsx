@@ -12,7 +12,7 @@ afterEach(cleanup);
 // reach -- deleteDraft/expire are what the destructive paths exercise here.
 function makePlanPlans() {
   return {
-    deleteDraft: { mutate: vi.fn(), isPending: false },
+    deleteDraft: { mutate: vi.fn(), isPending: false, error: null },
     expire: { mutate: vi.fn(), isPending: false },
     pause: { mutate: vi.fn(), isPending: false },
     resume: { mutate: vi.fn(), isPending: false },
@@ -130,22 +130,22 @@ it.each(["ACTIVE", "PAUSED", "EXPIRED", "ACTIVATING", "ACTIVATION_FAILED", "DELE
   (status) => {
     renderMenu({ status });
     openMenu();
-    expect(screen.queryByRole("button", { name: "Delete" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Delete Draft" })).toBeNull();
   },
 );
 it("requires the delete permission even for a draft", () => {
   usePaymentPlanAccess.mockReturnValue({ canDelete: false });
   renderMenu({ status: "DRAFT" });
   openMenu();
-  expect(screen.queryByRole("button", { name: "Delete" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Delete Draft" })).toBeNull();
 });
 it("keeps the dialog open and explains a rejected deletion", () => {
   const { planPlans } = renderMenu({ status: "DRAFT" });
-  planPlans.delete.error = {
+  planPlans.deleteDraft.error = {
     response: { status: 400, data: { description: "Draft has billing history" } },
   };
   openMenu();
-  fireEvent.click(screen.getByText("Delete"));
+  fireEvent.click(screen.getByRole("button", { name: "Delete Draft" }));
   expect(screen.getByText("Draft has billing history")).toBeTruthy();
-  expect(screen.getByRole("heading", { name: "Delete Plan" })).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Delete Draft" })).toBeTruthy();
 });

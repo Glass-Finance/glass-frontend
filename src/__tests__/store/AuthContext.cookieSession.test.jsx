@@ -77,9 +77,11 @@ describe("AuthContext cookie session restore", () => {
 
   it("does not restore a cookie session after logout wins an in-flight hydration", async () => {
     let resolveMe;
-    getMe.mockReturnValue(new Promise((resolve) => {
-      resolveMe = resolve;
-    }));
+    getMe.mockReturnValue(
+      new Promise((resolve) => {
+        resolveMe = resolve;
+      }),
+    );
     const queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
     });

@@ -16,7 +16,7 @@ export const COOKIE_AUTH_ENABLED = import.meta.env.VITE_COOKIE_AUTH === "true";
 
 // Cookie auth requires a same-origin app proxy so HttpOnly cookies and the
 // readable CSRF cookie belong to the app origin.
-const BASE_URL = COOKIE_AUTH_ENABLED ? "" : import.meta.env.VITE_API_BASE_URL ?? "";
+const BASE_URL = COOKIE_AUTH_ENABLED ? "" : (import.meta.env.VITE_API_BASE_URL ?? "");
 
 const client = axios.create({
   baseURL: `${BASE_URL}/api/v1`,
@@ -161,24 +161,24 @@ let refreshPromise = null;
 let refreshPromiseEpoch = null;
 
 function doRefresh(refreshToken, epoch) {
-  const payload = COOKIE_AUTH_ENABLED
-    ? {}
-    : { refreshToken, deviceInfo: navigator.userAgent };
+  const payload = COOKIE_AUTH_ENABLED ? {} : { refreshToken, deviceInfo: navigator.userAgent };
   const config = {
     timeout: REQUEST_TIMEOUT_MS,
     withCredentials: COOKIE_AUTH_ENABLED,
     withXSRFToken: COOKIE_AUTH_ENABLED,
   };
 
-  return axios.post(`${client.defaults.baseURL}/auth/token/refresh`, payload, config).then((res) => {
-    const data = res.data?.data ?? res.data;
-    if (!data || (!COOKIE_AUTH_ENABLED && !data.accessToken)) {
-      throw new Error("Refresh response did not contain a valid session");
-    }
-    if (getSessionEpoch() !== epoch) throw new RefreshEpochChangedError();
-    applyRefreshedTokens(data, COOKIE_AUTH_ENABLED);
-    return COOKIE_AUTH_ENABLED ? null : data.accessToken;
-  });
+  return axios
+    .post(`${client.defaults.baseURL}/auth/token/refresh`, payload, config)
+    .then((res) => {
+      const data = res.data?.data ?? res.data;
+      if (!data || (!COOKIE_AUTH_ENABLED && !data.accessToken)) {
+        throw new Error("Refresh response did not contain a valid session");
+      }
+      if (getSessionEpoch() !== epoch) throw new RefreshEpochChangedError();
+      applyRefreshedTokens(data, COOKIE_AUTH_ENABLED);
+      return COOKIE_AUTH_ENABLED ? null : data.accessToken;
+    });
 }
 
 function getRefreshPromise(refreshToken, epoch) {
