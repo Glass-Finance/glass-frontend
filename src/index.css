@@ -74,20 +74,20 @@
    step except rounded-full resolves to it, so existing classes in
    components don't need touching. rounded-full is a utility, not a
    token, so pills, avatars and badges stay round. */
---radius-xs: 0.25rem;
---radius-sm: 0.25rem;
---radius-md: 0.25rem;
---radius-lg: 0.25rem;
---radius-xl: 0.25rem;
---radius-2xl: 0.25rem;
---radius-3xl: 0.25rem;
+--radius-xs: 4px;
+--radius-sm: 4px;
+--radius-md: 4px;
+--radius-lg: 4px;
+--radius-xl: 4px;
+--radius-2xl: 4px;
+--radius-3xl: 4px;
 
 /* Kept so existing rounded-g-* classes and the .legal-prose focus ring
    still work; all four now match. */
---radius-g-1: 0.25rem;
---radius-g-2: 0.25rem;
---radius-g-3: 0.25rem;
---radius-g-4: 0.25rem;
+--radius-g-1: 4px;
+--radius-g-2: 4px;
+--radius-g-3: 4px;
+--radius-g-4: 4px;
 
   /* Success/danger pair used by payment-outcome screens (member app's
      PaymentSuccess, dashboard's PaymentCallback) — the same two hex values
@@ -1769,7 +1769,7 @@ html.dashboard-compact {
   aspect-ratio: 1216/587;
   border-radius: 10px;
   overflow: hidden;
-  background: #3a2776 url("/hiw/card-bg.webp") center / cover no-repeat;
+  background: #3a2776 url("/hiw/how-it-works-background.webp") center / cover no-repeat;
   /* hidden until first on screen: wipes down from its own top edge */
   clip-path: inset(0 0 100% 0 round 10px);
   opacity: 0;

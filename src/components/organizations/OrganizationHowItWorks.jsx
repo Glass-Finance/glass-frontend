@@ -151,7 +151,7 @@ export default function OrganizationHowItWorks() {
         </div>
       </div>
 
-      <div className="mt-12 flex justify-center md:mt-20">
+      <div className="mt-16 flex justify-center max-[760px]:mt-20">
         <motion.button
           onClick={onCtaClick}
           whileHover={{ scale: 1.04, y: -2 }}

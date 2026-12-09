@@ -68,7 +68,7 @@ export default function MembersHero() {
     `}</style>
       <section
         ref={sectionRef}
-        className="relative min-h-screen flex flex-col justify-center pt-[68px] overflow-hidden"
+        className="relative min-h-screen flex flex-col pt-[68px] overflow-hidden lg:justify-center"
       >
         <div
           className="hero-wave-bg absolute inset-0 w-full h-full"
@@ -192,15 +192,15 @@ export default function MembersHero() {
         </div>
 
         {/* ── MOBILE + TABLET (below lg / up to 1023px) ──
-            Now covers real tablet-portrait widths too, not just phones --
+            Covers real tablet-portrait widths too, not just phones --
             same stacked composition (text flows naturally, phone follows
             at full width below it, no forced full-viewport-height column
-            fighting for space). clamp()-based type sizes scale up
-            naturally on wider tablet widths without needing a third set
-            of breakpoint-specific values. */}
-        <div className="lg:hidden absolute top-[68px] left-0 right-0 bottom-0 z-10 flex flex-col">
-          <div ref={containerRef} className="px-6 sm:px-12 pt-20 sm:pt-16 relative">
-            <div className="text-[clamp(38px,10vw,68px)] font-semibold leading-[1.05] tracking-[-0.03em] mb-0.5">
+            fighting for space). Type sizes are capped lower (56px) so the
+            headline doesn't balloon at tablet widths, and the phone is
+            capped in PhoneHeroDemo (CENTERED_SCREEN_MAX_PX). */}
+        <div className="lg:hidden relative z-10 flex w-full flex-1 flex-col">
+          <div className="px-6 sm:px-12 pt-10 sm:pt-12 relative">
+            <div className="text-[clamp(38px,8vw,56px)] font-semibold leading-[1.05] tracking-[-0.03em] mb-0.5">
               <BlurText
                 text="Pay Your Dues"
                 delay={80}
@@ -210,7 +210,7 @@ export default function MembersHero() {
                 className="text-white block"
               />
             </div>
-            <div className="mb-6 text-white text-[clamp(38px,10vw,74px)] font-semibold leading-[1.05] tracking-[-0.03em]">
+            <div className="mb-6 text-white text-[clamp(38px,8vw,56px)] font-semibold leading-[1.05] tracking-[-0.03em]">
               <BlurText
                 text="Effortlessly"
                 delay={400}
@@ -220,7 +220,7 @@ export default function MembersHero() {
                 className="block"
               />
             </div>
-            <p className="text-[15px] sm:text-[18px] leading-relaxed mb-8 max-w-[300px] sm:max-w-[480px] text-white/50">
+            <p className="text-[15px] sm:text-[16px] leading-relaxed mb-8 max-w-[300px] sm:max-w-[440px] text-white/50">
               Stop sending screenshots of receipts. Get instant proof of payment, track your
               history, and never miss a deadline again.
             </p>
@@ -246,14 +246,9 @@ export default function MembersHero() {
           </div>
 
           {/* Phone — text stays left-anchored (px-6/px-12 above), no
-              centering wrapper. Bumped substantially wider on tablet
-              (sm:w-[540px], up from 420/460) so it grows to fill the
-              middle gap on its own instead of the layout centering
-              everything as one block. */}
-          <div className="relative flex-1 flex justify-center items-end overflow-hidden">
-            <div className="relative w-[330px] sm:w-[540px] drop-shadow-[0_16px_40px_rgba(120,10,160,0.5)]">
-              <ScaledPhoneHeroDemo />
-            </div>
+              centering wrapper. Phone size is driven by CenteredPhoneHeroDemo. */}
+          <div className="relative mt-auto w-full pt-10 drop-shadow-[0_16px_40px_rgba(120,10,160,0.5)]">
+            <ScaledPhoneHeroDemo centered />
           </div>
         </div>
 

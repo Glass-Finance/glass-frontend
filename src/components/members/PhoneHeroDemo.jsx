@@ -36,6 +36,10 @@ const SCREEN_H = 852;
 // Four corners of the screen area in the photo, in image pixel coordinates,
 // clockwise from top-left: [tlX,tlY, trX,trY, blX,blY, brX,brY].
 const CORNERS = [628, 29, 856, 5, 476, 566, 703, 560];
+// Where the live screen sits inside the photo (used to centre / size the phone on narrow layouts).
+const SCREEN_CX = (CORNERS[0] + CORNERS[2] + CORNERS[4] + CORNERS[6]) / 4; // ≈ 666
+const SCREEN_PHOTO_W = 230; // on-photo width of the screen quad
+const VISIBLE_H = 690; // photo y where the stacked layout crops (screen ends ~566, rest is wrist)
 
 // Standard 4-point projective mapping (basisToPoints / adjugate method) —
 // computes the CSS matrix3d() that warps a flat SCREEN_W×SCREEN_H rectangle
@@ -92,7 +96,7 @@ const UPCOMING = [
     name: "Infrastructure Development",
     due: "Jun 15, 2025",
     badge: "Recurring",
-    badgeColor: "#001f6e",
+    badgeColor: "#1C2B8A",
     badgeBg: "#E8ECF8",
   },
   {
@@ -108,7 +112,7 @@ const UPCOMING = [
     name: "Sports Complex Levy",
     due: "Jul 1, 2025",
     badge: "Recurring",
-    badgeColor: "#001f6e",
+    badgeColor: "#1C2B8A",
     badgeBg: "#E8ECF8",
   },
 ];
@@ -163,7 +167,7 @@ function HomeScreen({ homeRef, homeScroll }) {
                 width: 28,
                 height: 28,
                 borderRadius: 6,
-                background: "#001f6e",
+                background: "#1C2B8A",
                 color: "#fff",
                 fontSize: 11,
                 fontWeight: 700,
@@ -379,7 +383,7 @@ function HomeScreen({ homeRef, homeScroll }) {
             style={{
               fontSize: 11,
               fontWeight: 700,
-              color: "#001f6e",
+              color: "#1C2B8A",
               background: "#E4E7F9",
               borderRadius: 999,
               padding: "1px 7px",
@@ -466,7 +470,7 @@ function HomeScreen({ homeRef, homeScroll }) {
             padding: "4px 0 10px 0",
             fontSize: 13,
             fontWeight: 600,
-            color: "#001f6e",
+            color: "#1C2B8A",
             textAlign: "center",
           }}
         >
@@ -942,7 +946,17 @@ export default function PhoneHeroDemo({ className = "" }) {
 // the homography corner coordinates) — same "render at natural size, scale
 // the whole thing down to fit" approach, so it drops into whatever width the
 // desktop/mobile hero layout gives it without distorting its internal layout.
-export function ScaledPhoneHeroDemo({ maxWidth, className = "" }) {
+export function ScaledPhoneHeroDemo({ centered = false, ...props }) {
+  // `centered` = stacked mobile/tablet layout (width-driven, phone centred); otherwise the
+  // desktop side-by-side behaviour below.
+  return centered ? (
+    <CenteredPhoneHeroDemo className={props.className} />
+  ) : (
+    <FittedPhoneHeroDemo {...props} />
+  );
+}
+
+function FittedPhoneHeroDemo({ maxWidth, className = "" }) {
   const outerRef = useRef(null);
   const [scale, setScale] = useState(1);
 
@@ -966,6 +980,65 @@ export function ScaledPhoneHeroDemo({ maxWidth, className = "" }) {
       <div style={{ width: PHONE_W, transform: `scale(${scale})`, transformOrigin: "top left" }}>
         <PhoneHeroDemo />
       </div>
+    </div>
+  );
+}
+
+// ─── Centered wrapper (mobile + tablet) ───────────────────────────────────────
+// Sizes the phone from the available WIDTH (not the leftover height, which made it
+// tiny under tall headlines) so the screen stays readable at every width, and shifts
+// the photo so the phone itself — not the empty left half of the photo — is centred.
+// The wrist is cropped at the bottom edge, so the hand rises out of the section's bottom.
+const CENTERED_SCREEN_FRACTION = 0.2; // tablet: screen width as a share of the container
+const CENTERED_SCREEN_MAX_PX = 200; // tablet: never bigger than this (was 280)
+const MOBILE_BREAKPOINT_PX = 640; // matches Tailwind `sm`
+const MOBILE_SCREEN_FRACTION = 0.28; // phones: much smaller (≈130px screen on a 390px-wide phone)
+const MOBILE_SCREEN_MAX_PX = 150;
+
+function CenteredPhoneHeroDemo({ className = "" }) {
+  const outerRef = useRef(null);
+  const [width, setWidth] = useState(0);
+
+  useLayoutEffect(() => {
+    const outer = outerRef.current;
+    if (!outer) return undefined;
+    const measure = () => setWidth(outer.clientWidth);
+    measure();
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", measure);
+      return () => window.removeEventListener("resize", measure);
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(outer);
+    return () => observer.disconnect();
+  }, []);
+
+  const isMobile = width > 0 && width < MOBILE_BREAKPOINT_PX;
+  const fraction = isMobile ? MOBILE_SCREEN_FRACTION : CENTERED_SCREEN_FRACTION;
+  const maxPx = isMobile ? MOBILE_SCREEN_MAX_PX : CENTERED_SCREEN_MAX_PX;
+
+  const scale = width ? Math.min((width * fraction) / SCREEN_PHOTO_W, maxPx / SCREEN_PHOTO_W) : 0;
+
+  return (
+    <div
+      ref={outerRef}
+      className={className}
+      style={{ position: "relative", width: "100%", height: VISIBLE_H * scale, overflow: "hidden" }}
+    >
+      {scale > 0 && (
+        <div
+          style={{
+            position: "absolute",
+            top: 0,
+            left: width / 2 - SCREEN_CX * scale,
+            width: PHONE_W,
+            transform: `scale(${scale})`,
+            transformOrigin: "top left",
+          }}
+        >
+          <PhoneHeroDemo />
+        </div>
+      )}
     </div>
   );
 }

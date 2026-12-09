@@ -1,4 +1,4 @@
-import illustration from "../assets/problem/story-illustration-bg.webp";
+import illustration from "../assets/problem/problem-story-background.webp";
 
 export default function ProblemStoryBackdrop({ className = "" }) {
   return (
